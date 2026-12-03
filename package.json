@@ -1,0 +1,35 @@
+{
+  "name": "alquileres",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "bun@1.4.5",
+  "engines": {
+    "bun": ">=1.4.5"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run --filter '@alquileres/web' dev",
+    "dev:api": "bun run --filter '@alquileres/api' dev",
+    "build": "bun run --filter '@alquileres/web' build && bun run --filter '@alquileres/api' build",
+    "typecheck": "bun run --filter '*' typecheck",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "check": "biome check .",
+    "test": "bun run --filter '*' test",
+    "test:watch": "bun run --filter '@alquileres/*' test --watch",
+    "test:e2e": "playwright test",
+    "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.5",
+    "@playwright/test": "1.57.0",
+    "@types/node": "22.19.1",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "vite": "8.3.6"
+  }
+}
