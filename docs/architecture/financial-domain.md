@@ -34,10 +34,10 @@ A currency conversion, if introduced, is a distinct event containing source/targ
 
 Each journal entry uses exactly one currency and at least two positive-amount lines. Debits equal credits in that currency. Example (illustrative account mapping only):
 
-| Account | Side | Amount | Currency |
-|---|---|---:|---|
-| Cash / clearing | Debit | 12,500.00 | UYU |
-| Tenant receivable | Credit | 12,500.00 | UYU |
+| Account           | Side   |    Amount | Currency |
+| ----------------- | ------ | --------: | -------- |
+| Cash / clearing   | Debit  | 12,500.00 | UYU      |
+| Tenant receivable | Credit | 12,500.00 | UYU      |
 
 Lifecycle: draft → validated → posted. Application DB roles cannot UPDATE/DELETE posted entries or lines. A correction creates a linked reversal, then a corrected entry, preserving source references, reason and audit trail. Partial reversals require explicit policy and may not exceed the unreversed original amount.
 

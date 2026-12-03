@@ -18,64 +18,64 @@ No tables, schema files, migrations or database connections are created by this 
 
 ### Identity and tenancy
 
-| Table | Key fields and constraints |
-|---|---|
-| users | id, auth_subject unique, status, created_at; Better Auth remains credential/session authority |
-| organizations | id, name, normalized slug unique, status, timezone |
-| memberships | id, organization_id, user_id, status, joined_at, revoked_at; unique (organization_id,user_id), indexes (user_id,status) and (organization_id,status) |
-| role_definitions | id, optional organization_id for platform templates, key, description; scoped unique key |
-| membership_roles | organization_id, membership_id, role_id; composite FKs and unique assignment |
-| permission_definitions | key, description; controlled capability catalogue |
-| role_permissions | role_id, permission_key; unique pair |
-| parties | id, organization_id, kind, display_name, legal_name, encrypted legal identifier, status; organization-local legal actor |
-| party_contacts | id, organization_id, party_id, kind, encrypted value, verified_at; restricted access |
-| party_user_links | id, organization_id, party_id, user_id, relationship, verified_at, revoked_at; verification/revocation audited |
+| Table                  | Key fields and constraints                                                                                                                           |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| users                  | id, auth_subject unique, status, created_at; Better Auth remains credential/session authority                                                        |
+| organizations          | id, name, normalized slug unique, status, timezone                                                                                                   |
+| memberships            | id, organization_id, user_id, status, joined_at, revoked_at; unique (organization_id,user_id), indexes (user_id,status) and (organization_id,status) |
+| role_definitions       | id, optional organization_id for platform templates, key, description; scoped unique key                                                             |
+| membership_roles       | organization_id, membership_id, role_id; composite FKs and unique assignment                                                                         |
+| permission_definitions | key, description; controlled capability catalogue                                                                                                    |
+| role_permissions       | role_id, permission_key; unique pair                                                                                                                 |
+| parties                | id, organization_id, kind, display_name, legal_name, encrypted legal identifier, status; organization-local legal actor                              |
+| party_contacts         | id, organization_id, party_id, kind, encrypted value, verified_at; restricted access                                                                 |
+| party_user_links       | id, organization_id, party_id, user_id, relationship, verified_at, revoked_at; verification/revocation audited                                       |
 
 If Better Auth's user schema is used directly, users may instead be an application profile/subject mapping. Do not maintain duplicate credentials or sessions.
 
 ### Portfolio and leasing
 
-| Table | Key fields and constraints |
-|---|---|
-| properties | id, organization_id, code, address, status; unique (organization_id,code) |
-| units | id, organization_id, property_id, code, status; composite FK; unique (organization_id,property_id,code) |
-| property_relationships | id, organization_id, property_id, optional unit_id, party_id, type, valid_from/to, share; composite FKs and date checks |
-| management_mandates | id, organization_id, property_id, party_id, scope, valid_from/to, revoked_at |
-| lease_contracts | id, organization_id, unit_id, contract_number, status, starts_on/ends_on, currency, rent_amount, version; unique contract number per org |
-| contract_parties | id, organization_id, contract_id, party_id, role, valid_from/to; composite FKs; supports multiple parties |
-| contract_versions | id, organization_id, contract_id, version, effective_on, terms_snapshot, document reference, created_by; unique (organization_id,contract_id,version) |
-| contract_events | id, organization_id, contract_id, event_type, occurred_at, actor_user_id, metadata; append-only |
+| Table                  | Key fields and constraints                                                                                                                            |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| properties             | id, organization_id, code, address, status; unique (organization_id,code)                                                                             |
+| units                  | id, organization_id, property_id, code, status; composite FK; unique (organization_id,property_id,code)                                               |
+| property_relationships | id, organization_id, property_id, optional unit_id, party_id, type, valid_from/to, share; composite FKs and date checks                               |
+| management_mandates    | id, organization_id, property_id, party_id, scope, valid_from/to, revoked_at                                                                          |
+| lease_contracts        | id, organization_id, unit_id, contract_number, status, starts_on/ends_on, currency, rent_amount, version; unique contract number per org              |
+| contract_parties       | id, organization_id, contract_id, party_id, role, valid_from/to; composite FKs; supports multiple parties                                             |
+| contract_versions      | id, organization_id, contract_id, version, effective_on, terms_snapshot, document reference, created_by; unique (organization_id,contract_id,version) |
+| contract_events        | id, organization_id, contract_id, event_type, occurred_at, actor_user_id, metadata; append-only                                                       |
 
 An active lease overlap constraint for the same unit should be implemented only after rules for renewals, handovers and overlapping occupancy are defined. PostgreSQL exclusion constraints may be appropriate.
 
 ### Finance
 
-| Table | Key fields and constraints |
-|---|---|
-| financial_accounts | id, organization_id, account_code, type, currency, optional party_id/lease_id; unique code per org/currency |
-| charges | id, organization_id, lease_id, source_type/id, due_on, amount, currency, status; positive amount and idempotent source |
-| payments | id, organization_id, payer_party_id, received_at, amount, currency, provider_reference, idempotency_key, status; unique (organization_id,idempotency_key) |
-| payment_allocations | id, organization_id, payment_id, charge_id, amount, currency, reversal_of_id; scoped FKs and same-currency policy |
-| journal_entries | id, organization_id, entry_number, status, currency, source_type/id, posted_at, reversal_of_id, idempotency_key; unique sequence/idempotency constraints |
-| journal_lines | id, organization_id, journal_entry_id, account_id, side, amount, currency; positive amount and same currency |
-| expenses | id, organization_id, property_id, supplier_party_id, category, amount, currency, incurred_on, document_id |
-| settlements | id, organization_id, party_id, period_start/end, currency, status, policy_version, posted_journal_entry_id |
-| settlement_lines | id, organization_id, settlement_id, source_type/id, amount, currency; immutable once posted |
+| Table               | Key fields and constraints                                                                                                                                |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| financial_accounts  | id, organization_id, account_code, type, currency, optional party_id/lease_id; unique code per org/currency                                               |
+| charges             | id, organization_id, lease_id, source_type/id, due_on, amount, currency, status; positive amount and idempotent source                                    |
+| payments            | id, organization_id, payer_party_id, received_at, amount, currency, provider_reference, idempotency_key, status; unique (organization_id,idempotency_key) |
+| payment_allocations | id, organization_id, payment_id, charge_id, amount, currency, reversal_of_id; scoped FKs and same-currency policy                                         |
+| journal_entries     | id, organization_id, entry_number, status, currency, source_type/id, posted_at, reversal_of_id, idempotency_key; unique sequence/idempotency constraints  |
+| journal_lines       | id, organization_id, journal_entry_id, account_id, side, amount, currency; positive amount and same currency                                              |
+| expenses            | id, organization_id, property_id, supplier_party_id, category, amount, currency, incurred_on, document_id                                                 |
+| settlements         | id, organization_id, party_id, period_start/end, currency, status, policy_version, posted_journal_entry_id                                                |
+| settlement_lines    | id, organization_id, settlement_id, source_type/id, amount, currency; immutable once posted                                                               |
 
 Balanced-entry validation must happen at posting time across all lines, via a transaction-safe application operation and optionally a database trigger/procedure. Row-level CHECK constraints alone cannot validate a multi-line aggregate. Application DB roles must not update/delete posted rows.
 
 ### Documents, operations and audit
 
-| Table | Key fields and constraints |
-|---|---|
-| documents | id, organization_id, subject_type/id, classification, status, created_by; metadata only |
-| document_versions | id, organization_id, document_id, object_key, checksum, media_type, size_bytes, version; unique version |
-| claims | id, organization_id, property_id, unit_id, lease_id, reporter_party_id, assignee_membership_id, status, priority |
-| claim_events | id, organization_id, claim_id, event_type, actor_user_id, occurred_at, metadata; append-only |
-| conversations | id, organization_id, subject_type/id, created_at |
-| messages | id, organization_id, conversation_id, sender_user_id/party_id, body, created_at; participant visibility |
-| notifications | id, organization_id, recipient_user_id, channel, template_key, status, deduplication_key; deduplication unique |
-| audit_events | id, organization_id, actor_type/id, action, target_type/id, occurred_at, correlation_id, metadata; append-only |
+| Table             | Key fields and constraints                                                                                       |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------- |
+| documents         | id, organization_id, subject_type/id, classification, status, created_by; metadata only                          |
+| document_versions | id, organization_id, document_id, object_key, checksum, media_type, size_bytes, version; unique version          |
+| claims            | id, organization_id, property_id, unit_id, lease_id, reporter_party_id, assignee_membership_id, status, priority |
+| claim_events      | id, organization_id, claim_id, event_type, actor_user_id, occurred_at, metadata; append-only                     |
+| conversations     | id, organization_id, subject_type/id, created_at                                                                 |
+| messages          | id, organization_id, conversation_id, sender_user_id/party_id, body, created_at; participant visibility          |
+| notifications     | id, organization_id, recipient_user_id, channel, template_key, status, deduplication_key; deduplication unique   |
+| audit_events      | id, organization_id, actor_type/id, action, target_type/id, occurred_at, correlation_id, metadata; append-only   |
 
 ## Tenant integrity and RLS
 

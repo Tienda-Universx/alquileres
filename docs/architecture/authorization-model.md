@@ -13,16 +13,16 @@ The server derives authorization context from the verified principal, requested 
 
 Roles belong to a Membership, not globally to a User or Party. A user can be manager in Organization A, owner-party representative in B, and tenant in a particular lease in C. Role templates grant coarse capabilities; contextual policies still evaluate resource access.
 
-| Role template | Typical capabilities | Scope restrictions |
-|---|---|---|
-| Organization admin | manage organization, members and role assignments | no bypass of legal/financial invariants |
-| Property manager | manage assigned portfolio, mandates, leases and claims | only assigned properties |
-| Leasing agent | draft and manage permitted contracts | no financial posting by default |
-| Finance operator | record receipts, reconcile and prepare settlements | posting/reversal may require stronger grant |
-| Accountant/auditor | read scoped financial/audit records | read-only |
-| Owner portal | view own property/lease statements and authorized documents | linked Party and property scope only |
-| Tenant portal | view own lease, charges, receipts, claims and messages | linked Party and lease scope only |
-| Support operator | narrowly scoped support actions | time-limited break-glass, reason and audit |
+| Role template      | Typical capabilities                                        | Scope restrictions                          |
+| ------------------ | ----------------------------------------------------------- | ------------------------------------------- |
+| Organization admin | manage organization, members and role assignments           | no bypass of legal/financial invariants     |
+| Property manager   | manage assigned portfolio, mandates, leases and claims      | only assigned properties                    |
+| Leasing agent      | draft and manage permitted contracts                        | no financial posting by default             |
+| Finance operator   | record receipts, reconcile and prepare settlements          | posting/reversal may require stronger grant |
+| Accountant/auditor | read scoped financial/audit records                         | read-only                                   |
+| Owner portal       | view own property/lease statements and authorized documents | linked Party and property scope only        |
+| Tenant portal      | view own lease, charges, receipts, claims and messages      | linked Party and lease scope only           |
+| Support operator   | narrowly scoped support actions                             | time-limited break-glass, reason and audit  |
 
 These are role templates, not hardcoded user types. The capability catalogue is controlled and versioned. Custom roles can be deferred until a concrete need appears.
 
@@ -76,21 +76,21 @@ Require stronger capabilities and possibly dual approval for administrator assig
 
 ## Required authorization tests
 
-| Case | Expected result |
-|---|---|
-| Anonymous request | deny |
-| Authenticated without membership | deny |
-| Suspended/revoked membership | deny |
-| Active membership without capability | deny |
-| Resource ID from another organization | deny without existence leak |
-| Same organization but unrelated party/lease | deny |
-| Correct party relationship and capability | allow |
-| Manager outside assigned property scope | deny |
-| Revoked party-user link | deny |
-| Role revoked after session issuance | deny after server-side revalidation |
-| Stale background job | deny or safely cancel |
-| R2 key from another tenant | deny |
-| Batch request mixing tenant IDs | reject/isolate safely; never leak |
+| Case                                        | Expected result                     |
+| ------------------------------------------- | ----------------------------------- |
+| Anonymous request                           | deny                                |
+| Authenticated without membership            | deny                                |
+| Suspended/revoked membership                | deny                                |
+| Active membership without capability        | deny                                |
+| Resource ID from another organization       | deny without existence leak         |
+| Same organization but unrelated party/lease | deny                                |
+| Correct party relationship and capability   | allow                               |
+| Manager outside assigned property scope     | deny                                |
+| Revoked party-user link                     | deny                                |
+| Role revoked after session issuance         | deny after server-side revalidation |
+| Stale background job                        | deny or safely cancel               |
+| R2 key from another tenant                  | deny                                |
+| Batch request mixing tenant IDs             | reject/isolate safely; never leak   |
 
 ## Open decisions
 
