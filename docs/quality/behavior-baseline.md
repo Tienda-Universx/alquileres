@@ -9,7 +9,7 @@
 
 - **Hecho verificado:** comportamiento directamente observado en el código del commit base.
 - **Sin implementación:** capacidad que no existe en el código inspeccionado.
-- **Verificación automatizada:** run #131 fue una verificación anterior; run #134 verificó el SHA `c13cf48d12c6339f7dd8fc4d79efda04c08d21b5`; run #139 verificó las pruebas y el fixture de desmontaje sobre el SHA `86b6844c6b42730440df49ecf9dc8353088abd1f`; run #143 verificó el SHA final previo `a8e182b63f8338ee24d868535733f9bd813c69d0`, con Quality y E2E success. Cualquier commit posterior requiere sus propios checks.
+- **Verificación automatizada:** run #131 fue una verificación anterior; run #134 verificó el SHA `c13cf48d12c6339f7dd8fc4d79efda04c08d21b5`; run #139 verificó las pruebas y el fixture de desmontaje sobre el SHA `86b6844c6b42730440df49ecf9dc8353088abd1f`; run #143 verificó `a8e182b63f8338ee24d868535733f9bd813c69d0`; y run #148 verificó el SHA actual `9b1f70ce8f5c2d584249724e8a7f543927408663`, ambos con Quality y E2E success. Cualquier commit posterior requiere sus propios checks.
 
 ## API
 
