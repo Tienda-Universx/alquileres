@@ -29,16 +29,16 @@ Default deny. Los nombres de roles enviados por el navegador, claims de tenant o
 
 ## 3. Roles como plantillas de capabilities
 
-| Plantilla | Capacidades habituales | Límites |
-|---|---|---|
-| Organization owner/admin | administrar membresías, configuración y cartera | no elude límites legales ni aprobación financiera |
-| Property manager | administrar propiedades asignadas y mandatos | solo alcance y vigencia del mandato |
-| Leasing operator | preparar anuncios y contratos | no firma ni contabiliza por defecto |
-| Finance operator | registrar pagos, conciliar, preparar liquidaciones | posting/reversal con grants separados |
-| Auditor | leer registros financieros/auditoría autorizados | sin mutaciones |
-| Owner portal | ver expedientes y documentos de sus Party/propiedades | no obtiene acceso a toda la organización |
-| Tenant portal | ver contratos, cargos, recibos e incidencias propias | no obtiene acceso a otras Parties |
-| Support | soporte excepcional acotado | break-glass temporal, motivo, aprobación y auditoría |
+| Plantilla                | Capacidades habituales                                | Límites                                              |
+| ------------------------ | ----------------------------------------------------- | ---------------------------------------------------- |
+| Organization owner/admin | administrar membresías, configuración y cartera       | no elude límites legales ni aprobación financiera    |
+| Property manager         | administrar propiedades asignadas y mandatos          | solo alcance y vigencia del mandato                  |
+| Leasing operator         | preparar anuncios y contratos                         | no firma ni contabiliza por defecto                  |
+| Finance operator         | registrar pagos, conciliar, preparar liquidaciones    | posting/reversal con grants separados                |
+| Auditor                  | leer registros financieros/auditoría autorizados      | sin mutaciones                                       |
+| Owner portal             | ver expedientes y documentos de sus Party/propiedades | no obtiene acceso a toda la organización             |
+| Tenant portal            | ver contratos, cargos, recibos e incidencias propias  | no obtiene acceso a otras Parties                    |
+| Support                  | soporte excepcional acotado                           | break-glass temporal, motivo, aprobación y auditoría |
 
 Son plantillas de configuración, no tipos de User. No introducir roles globales de propietario/inquilino. Roles custom pueden esperar a necesidades reales.
 
@@ -67,22 +67,22 @@ Documentos: object keys opacos; nunca usar un UUID adivinable como autorización
 
 ## 7. Matriz de pruebas negativas
 
-| Escenario | Resultado esperado |
-|---|---|
-| Anónimo / sin Membership | deny |
-| Membership suspendida/revocada | deny inmediatamente |
-| Capability ausente | deny |
-| UUID de otro tenant | deny sin confirmar existencia |
-| Misma organización, Party no relacionada | deny |
-| Mandato expirado/revocado | deny operación delegada |
-| PartyUserLink revocado | deny acceso del usuario a esa Party |
-| Representación expirada | deny acción en nombre de representado |
-| Rol revocado tras crear sesión | deny tras revalidación |
-| Job en cola antes de revocación | revalidar y cancelar/denegar |
-| URL/R2 object key de otro tenant | deny antes de emitir URL |
-| Batch con IDs de tenants mezclados | rechazar o aislar sin filtración |
-| Reutilización de conexión DB | no conservar tenant previo |
-| Transferencia de expediente incompleta | no habilitar acceso parcial no autorizado |
+| Escenario                                | Resultado esperado                        |
+| ---------------------------------------- | ----------------------------------------- |
+| Anónimo / sin Membership                 | deny                                      |
+| Membership suspendida/revocada           | deny inmediatamente                       |
+| Capability ausente                       | deny                                      |
+| UUID de otro tenant                      | deny sin confirmar existencia             |
+| Misma organización, Party no relacionada | deny                                      |
+| Mandato expirado/revocado                | deny operación delegada                   |
+| PartyUserLink revocado                   | deny acceso del usuario a esa Party       |
+| Representación expirada                  | deny acción en nombre de representado     |
+| Rol revocado tras crear sesión           | deny tras revalidación                    |
+| Job en cola antes de revocación          | revalidar y cancelar/denegar              |
+| URL/R2 object key de otro tenant         | deny antes de emitir URL                  |
+| Batch con IDs de tenants mezclados       | rechazar o aislar sin filtración          |
+| Reutilización de conexión DB             | no conservar tenant previo                |
+| Transferencia de expediente incompleta   | no habilitar acceso parcial no autorizado |
 
 ## 8. Decisiones pendientes
 

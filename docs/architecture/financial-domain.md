@@ -33,10 +33,10 @@ Cada asiento contabilizado tiene una sola moneda, al menos dos líneas positivas
 
 Ejemplo exclusivamente ilustrativo, no un plan de cuentas aprobado:
 
-| Cuenta ilustrativa | Lado | Importe | Moneda |
-|---|---|---:|---|
-| Caja / clearing | Débito | 12,500.00 | UYU |
-| Cuenta por cobrar | Crédito | 12,500.00 | UYU |
+| Cuenta ilustrativa | Lado    |   Importe | Moneda |
+| ------------------ | ------- | --------: | ------ |
+| Caja / clearing    | Débito  | 12,500.00 | UYU    |
+| Cuenta por cobrar  | Crédito | 12,500.00 | UYU    |
 
 Un error se corrige con asiento de reverso vinculado al original y asiento correcto/ajuste. La reversión parcial requiere que el acumulado revertido no supere el saldo original no revertido. Cada reverso incluye motivo, actor, aprobación cuando corresponda y referencia al asiento origen.
 

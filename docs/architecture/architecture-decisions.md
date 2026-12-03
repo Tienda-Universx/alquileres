@@ -53,17 +53,17 @@ Metadata tenant-scoped, versiones inmutables, object keys opacos. Autorizar sobr
 
 ## Riesgos y mitigaciones
 
-| Riesgo | Mitigación propuesta |
-|---|---|
-| IDOR / ID cross-tenant | scope explícito, FKs compuestas, RLS, pruebas negativas |
-| Pool reusa tenant context | SET LOCAL transaccional, rollback y tests de reuso |
-| Cambio de administrador filtra historial | expediente destino separado y transferencia explícita |
-| Mandato vencido pero job sigue activo | revalidar al ejecutar |
-| User/Party confundidos | separación de identidad, asociación y representación |
-| Edición de contrato firmado | snapshots/hash y versiones inmutables |
-| Doble contabilización | idempotencia, inbox/outbox y transacciones |
-| URL R2 compartida | TTL mínimo, alcance objeto y autorización previa |
-| Regla local incorrecta | revisión legal/contable antes de habilitar |
+| Riesgo                                   | Mitigación propuesta                                    |
+| ---------------------------------------- | ------------------------------------------------------- |
+| IDOR / ID cross-tenant                   | scope explícito, FKs compuestas, RLS, pruebas negativas |
+| Pool reusa tenant context                | SET LOCAL transaccional, rollback y tests de reuso      |
+| Cambio de administrador filtra historial | expediente destino separado y transferencia explícita   |
+| Mandato vencido pero job sigue activo    | revalidar al ejecutar                                   |
+| User/Party confundidos                   | separación de identidad, asociación y representación    |
+| Edición de contrato firmado              | snapshots/hash y versiones inmutables                   |
+| Doble contabilización                    | idempotencia, inbox/outbox y transacciones              |
+| URL R2 compartida                        | TTL mínimo, alcance objeto y autorización previa        |
+| Regla local incorrecta                   | revisión legal/contable antes de habilitar              |
 
 ## Auditoría del scaffold: correcciones futuras, no incluidas
 
