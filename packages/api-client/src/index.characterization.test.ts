@@ -31,9 +31,9 @@ describe("API client health request characterization", () => {
       ),
     );
 
-    await expect(
-      createApiClient("https://api.example.test/api/v1").getHealth(),
-    ).resolves.toEqual({ status: "ok" });
+    await expect(createApiClient("https://api.example.test/api/v1").getHealth()).resolves.toEqual({
+      status: "ok",
+    });
   });
 
   it("throws the current status-based error for a non-successful HTTP response", async () => {
@@ -63,9 +63,9 @@ describe("API client health request characterization", () => {
       ),
     );
 
-    await expect(
-      createApiClient("https://api.example.test/api/v1").getHealth(),
-    ).rejects.toThrow();
+    await expect(createApiClient("https://api.example.test/api/v1").getHealth()).rejects.toMatchObject({
+      name: "ZodError",
+    });
   });
 
   it("propagates transport errors from fetch", async () => {
