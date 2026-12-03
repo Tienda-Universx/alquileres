@@ -7,6 +7,7 @@ Workflow único: `.github/workflows/ci.yml`.
 Triggers: workflow_dispatch, pull_request y push a main. Permisos globales: `contents: read`. Concurrency por workflow/ref con cancelación de ejecuciones obsoletas.
 
 Jobs:
+
 - `quality`: checkout, Bun 1.4.5, frozen install, format, lint, typecheck, Vitest y build.
 - `e2e`: depende de quality, hace checkout e instalación nuevamente, instala Chromium y dependencias del sistema y ejecuta Playwright.
 
@@ -17,6 +18,7 @@ Playwright usa reporter list y `trace: retain-on-failure`.
 Run #124 (ID `47219046696`) en main SHA `11b2a3fdc5846046ba3fb60beddc5344ab75cbc4`: Quality y E2E success.
 
 Quality:
+
 - format check: 53 archivos;
 - lint: 54 archivos;
 - typecheck de shared, validations, API, API client y web;
