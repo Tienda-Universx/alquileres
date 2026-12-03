@@ -26,6 +26,14 @@ jobs:
       - run: bun run typecheck
       - run: bun run test
       - run: bun run build
+      - name: Export generated Bun lockfile (temporary bootstrap)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bun-lock-bootstrap
+          path: bun.lock
+          if-no-files-found: warn
+          retention-days: 1
 
   e2e:
     runs-on: ubuntu-latest
