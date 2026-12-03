@@ -11,8 +11,9 @@ Prioridades: P0 crítico inmediato; P1 alto impacto/bloqueante antes de ampliar 
 ### F-001 — La rama principal no tiene protección demostrada
 
 - **Ubicación:** configuración de GitHub para `refs/heads/main` (fuera del árbol de código).
-- **Evidencia:** la API de branches devuelve `protected: false` y `protection.enabled: false`, sin required status checks en esa configuración.
-- **Problema:** no se demuestra una barrera que impida integrar cambios sin pasar CI o revisión.
+- **Evidencia actualizada (2026-12-03):** la API de branches devuelve `protected: false`; el objeto `protection` informa `enabled: false`, `required_status_checks.enforcement_level: off`, `contexts: []` y `checks: []`. La consulta `GET /repos/Tienda-Universx/alquileres/rulesets?per_page=100&includes_parents=true` devolvió `[]`. La lectura directa de branch protection devolvió HTTP 403 (`Resource not accessible by integration`) y el conector no permite consultar `/orgs/Tienda-Universx/rulesets`.
+- **Límite:** no se pudo inspeccionar directamente la configuración organizacional. No se afirma que no existan reglas organizacionales ni que sea definitivamente posible integrar sin CI; no hay controles de rama verificables en la configuración clásica consultada.
+- **Problema:** no se demuestra desde la configuración de rama clásica una barrera que impida integrar cambios sin pasar CI o revisión.
 - **Consecuencia:** una escritura directa o integración incorrecta puede saltarse los controles automatizados.
 - **Impacto funcional:** regresiones pueden llegar a main.
 - **Riesgo de seguridad:** riesgo de proceso/supply chain; no es una vulnerabilidad de runtime.
