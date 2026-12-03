@@ -51,7 +51,7 @@ Totales verificados en la auditoría base: 5 proyectos Vitest, 5 archivos Vitest
 - Playwright: 3 archivos, 4 casos (bootstrap, checking/offline y desmontaje con health pendiente).
 - Total: 11 archivos de test y 23 casos.
 - Fixture auxiliar de UI: `apps/web/test-fixtures/unmount.html` (no se cuenta como archivo de test).
-- Verificación de esos conteos: runs #139, #143 y #148, todos con Quality y E2E success. Run #148 verificó el SHA `9b1f70ce8f5c2d584249724e8a7f543927408663`; esta actualización documental requiere una nueva ejecución sobre su SHA resultante.
+- Verificación de esos conteos: runs #139, #143 y #148, todos con Quality y E2E success. Run #148 verificó el SHA `9b1f70ce8f5c2d584249724e8a7f543927408663`. Cada cambio documental posterior debe validarse con CI sobre su SHA exacto.
 
 ## Límites
 
