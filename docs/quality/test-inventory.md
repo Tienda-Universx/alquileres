@@ -27,7 +27,7 @@ Totales verificados en la auditoría base: 5 proyectos Vitest, 5 archivos Vitest
 | `tests/health-characterization.spec.ts`                       | 2     | Estado checking→online y estado offline                                                                                                      |
 | `tests/health-unmount.spec.ts`                                | 1     | Mantiene health pendiente, desmonta el App real bajo StrictMode y resuelve después; comprueba ausencia de commits visibles y errores         |
 
-**Verificación anterior (run #134, SHA `c13cf48d12c6339f7dd8fc4d79efda04c08d21b5`):** 5 proyectos Vitest, 8 archivos Vitest y 19 casos aprobados; 2 archivos Playwright y 3 casos aprobados. La prueba de desmontaje se agregó después de ese SHA. Run #139 verificó 19 casos Vitest y 4 casos Playwright sobre el SHA `86b6844c6b42730440df49ecf9dc8353088abd1f`.
+**Verificación anterior (run #134, SHA `c13cf48d12c6339f7dd8fc4d79efda04c08d21b5`):** 5 proyectos Vitest, 8 archivos Vitest y 19 casos aprobados; 2 archivos Playwright y 3 casos aprobados. La prueba de desmontaje se agregó después de ese SHA. Run #139 verificó 19 casos Vitest y 4 casos Playwright sobre el SHA `86b6844c6b42730440df49ecf9dc8353088abd1f`; run #143 volvió a verificar los mismos conteos sobre el SHA `a8e182b63f8338ee24d868535733f9bd813c69d0`.
 
 ## Matriz de cobertura
 
@@ -51,7 +51,7 @@ Totales verificados en la auditoría base: 5 proyectos Vitest, 5 archivos Vitest
 - Playwright: 3 archivos, 4 casos (bootstrap, checking/offline y desmontaje con health pendiente).
 - Total: 11 archivos de test y 23 casos.
 - Fixture auxiliar de UI: `apps/web/test-fixtures/unmount.html` (no se cuenta como archivo de test).
-- Verificación de esos conteos: run #139, Quality y E2E success; el SHA de esta actualización documental se verifica por separado en CI.
+- Verificación de esos conteos: run #139 y run #143, ambos con Quality y E2E success. Run #143 verificó el SHA `a8e182b63f8338ee24d868535733f9bd813c69d0`; esta actualización documental requiere una nueva ejecución sobre su SHA resultante.
 
 ## Límites
 
