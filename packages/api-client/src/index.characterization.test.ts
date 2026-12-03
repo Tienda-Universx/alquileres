@@ -40,17 +40,17 @@ describe("API client health request characterization", () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response("unavailable", { status: 503 }));
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(
-      createApiClient("https://api.example.test/api/v1").getHealth(),
-    ).rejects.toThrow("API health request failed with status 503");
+    await expect(createApiClient("https://api.example.test/api/v1").getHealth()).rejects.toThrow(
+      "API health request failed with status 503",
+    );
   });
 
   it("propagates JSON parsing errors", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("not-json")));
 
-    await expect(
-      createApiClient("https://api.example.test/api/v1").getHealth(),
-    ).rejects.toThrow(SyntaxError);
+    await expect(createApiClient("https://api.example.test/api/v1").getHealth()).rejects.toThrow(
+      SyntaxError,
+    );
   });
 
   it("propagates Zod validation errors for an invalid health payload", async () => {
@@ -63,7 +63,9 @@ describe("API client health request characterization", () => {
       ),
     );
 
-    await expect(createApiClient("https://api.example.test/api/v1").getHealth()).rejects.toMatchObject({
+    await expect(
+      createApiClient("https://api.example.test/api/v1").getHealth(),
+    ).rejects.toMatchObject({
       name: "ZodError",
     });
   });
@@ -72,8 +74,8 @@ describe("API client health request characterization", () => {
     const networkError = new TypeError("Failed to fetch");
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(networkError));
 
-    await expect(
-      createApiClient("https://api.example.test/api/v1").getHealth(),
-    ).rejects.toBe(networkError);
+    await expect(createApiClient("https://api.example.test/api/v1").getHealth()).rejects.toBe(
+      networkError,
+    );
   });
 });
