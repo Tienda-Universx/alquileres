@@ -9,6 +9,7 @@ Se revisó configuración Vite, React, cliente HTTP, arranque Hono/Bun, CI y los
 Run #124 de GitHub Actions, sobre main SHA `11b2a3fdc5846046ba3fb60beddc5344ab75cbc4`, completó correctamente Quality y E2E.
 
 El log de build web informa:
+
 - JavaScript: 251.73 kB sin comprimir; 78.02 kB gzip.
 - CSS: 5.88 kB sin comprimir; 1.98 kB gzip.
 - HTML: 0.35 kB sin comprimir; 0.26 kB gzip.
