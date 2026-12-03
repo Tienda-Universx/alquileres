@@ -1,0 +1,1 @@
+{"name":"@alquileres/database","private":true,"version":"0.1.0","type":"module","scripts":{"typecheck":"tsc --project tsconfig.json","test":"vitest run"},"dependencies":{"drizzle-orm":"0.45.1"},"devDependencies":{"typescript":"5.9.3","vitest":"4.0.18"}}
