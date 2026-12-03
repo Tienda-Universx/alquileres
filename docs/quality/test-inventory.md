@@ -26,7 +26,7 @@ Totales verificados en la auditoría base: 5 proyectos Vitest, 5 archivos Vitest
 | `packages/shared/src/result.characterization.test.ts`         |     2 | Forma discriminada de éxito y error                                                                                                          |
 | `tests/health-characterization.spec.ts`                       |     2 | Estado checking→online y estado offline                                                                                                      |
 
-Los conteos son casos declarados en el código agregado; deben contrastarse con la salida real de Vitest/Playwright en CI.
+**Resultado verificado en CI (run #131):** 5 proyectos Vitest, 8 archivos Vitest y 19 casos aprobados; 2 archivos Playwright y 3 casos aprobados. Total: 10 archivos de test y 22 casos. No hubo fallos de aserciones.
 
 ## Matriz de cobertura
 
