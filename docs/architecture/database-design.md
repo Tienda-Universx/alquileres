@@ -28,6 +28,7 @@ No se crean tablas, schema Drizzle, conexiones ni migraciones en este PR.
 | parties                  | id, organization_id, kind natural_person/legal_entity, display_name, legal_name, encrypted identifiers, status             |
 | party_contacts           | id, organization_id, party_id, kind, encrypted_value, verified_at                                                          |
 | party_user_links         | id, organization_id, party_id, user_id, verified_at, revoked_at; no concede Membership                                     |
+| party_portal_grants      | id, organization_id, party_user_link_id, resource_type/id, capabilities, valid_from/to, revoked_at; scope mínimo           |
 | party_representations    | id, organization_id, representative_party_id, represented_party_id, scope, valid_from/to, evidence_document_id             |
 
 No dupliques credenciales Better Auth. La tabla de usuarios de autenticación puede ser fuente de identidad si su integración y ciclo de vida quedan definidos; de lo contrario, guardar solo el subject externo.
@@ -56,7 +57,7 @@ La titularidad múltiple se representa con varias filas property_interests. No i
 | contract_signatures | id, organization_id, contract_version_id, signer_party_id, represented_party_id, capacity, signed_at, evidence_document_version_id, provider_reference             |
 | contract_events     | id, organization_id, contract_id, event_type, effective_at, actor, reason, evidence_document_id, metadata                                                          |
 
-Contrato, partes, versión, firmantes y documentos tienen FKs tenant-aware. No asumir que la persona que firma lo hace en nombre propio: registrar capacidad y representado. Las versiones ejecutadas y su evidencia son append-only. Renovaciones/enmiendas se vinculan con el contrato origen y preservan el anterior.
+Contrato, partes, versión, firmantes y documentos tienen FKs tenant-aware. Validar que los roles arrendador estén respaldados por PropertyInterest/ManagementMandate o autoridad aprobada y registrar la evidencia efectiva; no derivar facultades del nombre del rol. No asumir que la persona que firma lo hace en nombre propio: registrar capacidad y representado. Las versiones ejecutadas y su evidencia son append-only. Renovaciones/enmiendas se vinculan con el contrato origen y preservan el anterior.
 
 ## 5. Finanzas
 

@@ -11,9 +11,11 @@ Un deployment API y límites explícitos por contexto (Identity & Access, Partie
 
 ### D2. User, Membership y Party son conceptos distintos
 
-Better Auth gestiona User/session. Membership otorga capacidades operativas por Organization. Party representa persona física o jurídica dentro de un tenant y puede no tener login. PartyRepresentation acredita representación entre Parties; PartyUserLink vincula una cuenta con una Party, sin otorgar Membership ni autoridad legal por sí sola.
+Better Auth gestiona User/session. Membership otorga capacidades operativas por Organization. Party representa persona física o jurídica dentro de un tenant y puede no tener login. PartyRepresentation acredita representación entre Parties; PartyUserLink vincula una cuenta con una Party, sin otorgar Membership ni autoridad legal por sí sola. PartyPortalGrant concede acceso externo explícito a recursos concretos sin crear Membership.
 
 Rechazado: enum global owner/tenant, tablas OwnerUser/TenantUser y directorio global de personas.
+
+Los portales de propietarios/inquilinos no son roles de Membership: usan PartyPortalGrant con alcance mínimo y revocable. Así una contraparte externa no se convierte en miembro operativo del administrador.
 
 ### D3. Property workspace tenant-scoped; titularidad separada del mandato
 

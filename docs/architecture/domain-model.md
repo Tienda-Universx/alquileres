@@ -31,6 +31,7 @@ Vincula User con Organization. Define estado y roles/permisos operativos de esa 
 
 - `PartyRepresentation`: Party persona representante → Party entidad representada, con alcance, vigencia y evidencia.
 - `PartyUserLink`: asocia User con Party local tras verificación. Puede haber varios usuarios vinculados a una entidad y un usuario vinculado a diferentes Party. Revocarla no borra la Party ni sus contratos.
+- `PartyPortalGrant`: concesión separada, explícita, temporal y revocable que habilita a un PartyUserLink a consultar/realizar acciones concretas sobre una propiedad, unidad o contrato. La relación de cuenta por sí sola no autoriza acceso. No crea Membership ni permisos operativos generales.
 - Una representación legal es un hecho de dominio con vigencia y evidencia; un enlace de cuenta solo prueba asociación de acceso. No son intercambiables.
 
 Una misma persona puede ser Party arrendadora en un contrato y Party inquilina en otro, incluso en organizaciones distintas, sin cambiar su User ni asignarse un tipo global.
@@ -69,7 +70,7 @@ El cambio de administradora no transfiere automáticamente todo el tenant ni hab
 
 `LeaseContract` es un agregado de una Organization y una Unit de su expediente. Contiene condiciones comerciales, moneda, fechas, regla de vencimiento y estado. Los importes se representan con decimal exacto y moneda explícita.
 
-`ContractParty` admite varios roles y participantes: arrendador(es), inquilino(s), co-inquilino(s), garante(s), representante(s), testigo(s) u otros roles definidos. Incluye la Party que actúa, la Party representada opcional, capacidad/rol, vigencia y evidencia de autoridad. El garante no se convierte automáticamente en inquilino ni deudor de cada cargo.
+`ContractParty` admite varios roles y participantes: arrendador(es), inquilino(s), co-inquilino(s), garante(s), representante(s), testigo(s) u otros roles definidos. Incluye la Party que actúa, la Party representada opcional, capacidad/rol, vigencia y evidencia de autoridad. Un participante con rol arrendador debe estar respaldado por titularidad o autoridad contractual/mandato vigente según la política aprobada; el vínculo se valida al ejecutar y conserva la evidencia usada. El garante no se convierte automáticamente en inquilino ni deudor de cada cargo.
 
 Un contrato puede tener varios inquilinos y varios titulares/arrendadores. La responsabilidad económica de cada participante no se deduce del rol; debe estar expresada en los términos contractuales validados.
 
@@ -86,7 +87,7 @@ Un contrato puede tener varios inquilinos y varios titulares/arrendadores. La re
 
 El contexto Finance gestiona cargos, pagos, asignaciones, depósitos, reembolsos, gastos, asientos, liquidaciones y saldos derivados. Los movimientos contabilizados son inmutables y separados por moneda. Ver `financial-domain.md`.
 
-Los documentos tienen metadata tenant-scoped y versiones inmutables. La autorización se evalúa sobre el sujeto de negocio antes de emitir URL temporal de R2. Claims/incidencias, mensajes y notificaciones tienen política explícita de participantes y eventos históricos. Auditoría captura actor humano/servicio, tenant, acción, objetivo, tiempo, correlación y motivo seguro.
+Los portales externos usan PartyPortalGrant para acceso mínimo a los recursos autorizados, sin Membership interna. Los documentos tienen metadata tenant-scoped y versiones inmutables. La autorización se evalúa sobre el sujeto de negocio antes de emitir URL temporal de R2. Claims/incidencias, mensajes y notificaciones tienen política explícita de participantes y eventos históricos. Auditoría captura actor humano/servicio, tenant, acción, objetivo, tiempo, correlación y motivo seguro.
 
 ## 6. Relaciones conceptuales
 

@@ -11,11 +11,14 @@ Better Auth valida credenciales y sesiones. La sesión identifica un User; no ot
 - Roles se asignan a Membership y representan capacidades operativas dentro de esa organización.
 - Party y PartyUserLink representan actores legales y una asociación verificada de cuenta; no son roles RBAC ni Membership.
 - PartyRepresentation registra que una Party representa a otra, con alcance y vigencia; requiere evidencia y no equivale a que un User tenga sesión.
+- PartyPortalGrant concede acceso externo mínimo a recursos explícitos mediante PartyUserLink; no crea Membership ni permisos de gestión.
 - La autoridad para administrar una propiedad deriva de ManagementMandate vigente y de las capacidades de la Membership que ejecuta la operación.
 
 ## 2. Evaluación de políticas
 
 Cada caso de uso protegido debe:
+
+Para usuarios externos sin Membership, aplicar un flujo separado: validar PartyUserLink verificado, PartyPortalGrant vigente, recurso exacto incluido en el alcance, capability concedida y estado del contrato/relación. No crear Membership implícita para propietarios, inquilinos o garantes.
 
 1. Verificar sesión y obtener el principal desde Better Auth.
 2. Resolver la Organization solicitada como selector no confiable.
@@ -36,8 +39,7 @@ Default deny. Los nombres de roles enviados por el navegador, claims de tenant o
 | Leasing operator         | preparar anuncios y contratos                         | no firma ni contabiliza por defecto                  |
 | Finance operator         | registrar pagos, conciliar, preparar liquidaciones    | posting/reversal con grants separados                |
 | Auditor                  | leer registros financieros/auditoría autorizados      | sin mutaciones                                       |
-| Owner portal             | ver expedientes y documentos de sus Party/propiedades | no obtiene acceso a toda la organización             |
-| Tenant portal            | ver contratos, cargos, recibos e incidencias propias  | no obtiene acceso a otras Parties                    |
+| Owner/tenant portal      | acceso a recursos concretos por PartyPortalGrant      | no es Membership ni rol interno; sin acceso global   |
 | Support                  | soporte excepcional acotado                           | break-glass temporal, motivo, aprobación y auditoría |
 
 Son plantillas de configuración, no tipos de User. No introducir roles globales de propietario/inquilino. Roles custom pueden esperar a necesidades reales.
@@ -49,7 +51,7 @@ Son plantillas de configuración, no tipos de User. No introducir roles globales
 - RLS protege en profundidad; tenant context se establece transaccionalmente tras validar Membership. Runtime DB role no es owner ni BYPASSRLS.
 - FORCE ROW LEVEL SECURITY y separación de roles deben evaluarse en el diseño SQL final.
 - Un ID de otra organización produce respuesta indistinguible de no encontrado cuando corresponde; no revelar existencia.
-- No hay acceso directo entre tenants por PartyUserLink, coincidencia de identificador, mandato ni URL.
+- No hay acceso directo entre tenants por PartyUserLink, coincidencia de identificador, mandato ni URL. Solo PartyPortalGrant dentro de la organización que mantiene el recurso concede acceso externo acotado; no se propaga a otra organización.
 - Cambio de administradora utiliza transferencia autorizada de datos, no una lectura cross-tenant.
 - Las APIs de almacenamiento verifican permiso sobre el documento y su sujeto antes de emitir URL corta; las URLs ya emitidas no pueden revocarse de forma fiable y deben tener TTL mínimo.
 
@@ -76,6 +78,7 @@ Documentos: object keys opacos; nunca usar un UUID adivinable como autorización
 | Misma organización, Party no relacionada | deny                                      |
 | Mandato expirado/revocado                | deny operación delegada                   |
 | PartyUserLink revocado                   | deny acceso del usuario a esa Party       |
+| Sin PartyPortalGrant o grant fuera de alcance | deny portal externo                    |
 | Representación expirada                  | deny acción en nombre de representado     |
 | Rol revocado tras crear sesión           | deny tras revalidación                    |
 | Job en cola antes de revocación          | revalidar y cancelar/denegar              |
