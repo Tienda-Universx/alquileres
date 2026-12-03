@@ -9,7 +9,7 @@
 
 - **Hecho verificado:** comportamiento directamente observado en el código del commit base.
 - **Sin implementación:** capacidad que no existe en el código inspeccionado.
-- **Verificación automatizada:** los tests agregados pasaron en GitHub Actions (run #131, SHA `8e73d5b799dfe9244df8d7fd70a97280ed6e67d1`).
+- **Verificación automatizada:** run #131 fue una verificación anterior; run #134 verificó el SHA `c13cf48d12c6339f7dd8fc4d79efda04c08d21b5`. La prueba de desmontaje añadida en este seguimiento requiere una ejecución posterior sobre el nuevo SHA.
 
 ## API
 
@@ -52,7 +52,7 @@
 - Usa una variable local `active` para impedir setState luego del cleanup del efecto.
 - Renderiza un estado accesible mediante `role="status"` y `aria-live="polite"`.
 - No hay timeout, retry, cancelación del fetch ni diferenciación entre errores HTTP, transporte o payload.
-- La verificación del desmontaje no queda cubierta por una prueba de interfaz automatizada en esta etapa; el guard está presente en código.
+- La prueba Playwright `tests/health-unmount.spec.ts` monta este `App` real bajo `React.StrictMode`, mantiene pendientes las solicitudes reales de `fetch`, desmonta el root React y luego resuelve las respuestas. Verifica que el contenedor siga desmontado, que React Profiler no registre commits posteriores y que no aparezcan errores de página. **Límite:** React 19 puede ignorar silenciosamente un dispatch de estado después del desmontaje; Profiler no observa un dispatch ignorado. Por tanto, la prueba demuestra ausencia de commits/renderizados visibles y errores observables, pero no instrumenta directamente la llamada interna al setter. La protección `active` se verifica además por inspección estática del código original.
 
 ## Cliente API y validaciones
 

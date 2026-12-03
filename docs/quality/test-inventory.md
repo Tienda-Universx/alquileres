@@ -25,8 +25,9 @@ Totales verificados en la auditoría base: 5 proyectos Vitest, 5 archivos Vitest
 | `packages/api-client/src/index.characterization.test.ts`      |     6 | Normalización de una barra final, URL/path y fetch, respuesta exitosa, HTTP no exitoso, JSON inválido, esquema inválido, error de transporte |
 | `packages/shared/src/result.characterization.test.ts`         |     2 | Forma discriminada de éxito y error                                                                                                          |
 | `tests/health-characterization.spec.ts`                       |     2 | Estado checking→online y estado offline                                                                                                      |
+| `tests/health-unmount.spec.ts`                                |     1 | Mantiene health pendiente, desmonta el App real bajo StrictMode y resuelve después; comprueba ausencia de commits visibles y errores          |
 
-**Resultado verificado en CI (run #131):** 5 proyectos Vitest, 8 archivos Vitest y 19 casos aprobados; 2 archivos Playwright y 3 casos aprobados. Total: 10 archivos de test y 22 casos. No hubo fallos de aserciones.
+**Verificación anterior (run #134, SHA `c13cf48d12c6339f7dd8fc4d79efda04c08d21b5`):** 5 proyectos Vitest, 8 archivos Vitest y 19 casos aprobados; 2 archivos Playwright y 3 casos aprobados. La prueba de desmontaje descrita abajo se agregó después de ese SHA y requiere CI propio.
 
 ## Matriz de cobertura
 
@@ -36,7 +37,7 @@ Totales verificados en la auditoría base: 5 proyectos Vitest, 5 archivos Vitest
 | HTTP health     | Ninguna directa                  | GET/status/body                                             | Métodos no registrados, headers y errores globales                     |
 | CORS            | Indirecta por E2E                | origins permitidos/no permitido y preflight                 | Variaciones de métodos/headers y navegador con origin bloqueado        |
 | API client      | Solo existencia método           | URL, GET implícito, parseo, status, JSON, Zod, fetch reject | URL base inválida, doble slash, timeout/cancelación (no implementados) |
-| UI              | E2E happy path                   | checking/online/offline                                     | cleanup/unmount sin setState, StrictMode, import env alternativo       |
+| UI              | E2E happy path                   | checking/online/offline y desmontaje con health pendiente   | Observar directamente un dispatch ignorado por React 19; import env alternativo |
 | Validaciones    | Health válido/estado desconocido | No se modificó                                              | claves extra, valores ausentes y tipos; env schema inexistente         |
 | Result          | Forma exitosa                    | Éxito y error                                               | No hay comportamiento runtime por ser type-only                        |
 | Config          | Ninguna                          | Inspección estática                                         | Confirmar preset sin duplicar opciones mediante typecheck dedicado     |
@@ -46,4 +47,4 @@ Totales verificados en la auditoría base: 5 proyectos Vitest, 5 archivos Vitest
 
 ## Límites
 
-No se añadió dependencia de testing, no se cambió configuración productiva y no se atribuye cobertura de UI a una prueba que solo instancia el API client. No se implementaron pruebas para capacidades inexistentes.
+No se añadió dependencia de testing. El fixture `apps/web/test-fixtures/unmount.html` importa y monta el componente `App` productivo real; no duplica su lógica. La prueba confirma que no hay commits posteriores visibles ni errores de página después del desmontaje. React 19 puede ignorar silenciosamente un dispatch posterior al unmount, por lo que la ausencia de llamada interna al setter no queda directamente instrumentada. No se atribuye esa garantía más fuerte al test.
