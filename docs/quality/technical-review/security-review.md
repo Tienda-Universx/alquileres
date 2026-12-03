@@ -16,7 +16,7 @@ La única ruta API es un health check público que devuelve un estado constante.
 
 ### R-SEC-01 — Main sin protección de rama demostrada
 
-La API de GitHub devolvió `protected: false` para main y sin required checks en el objeto de branch protection. Confirmar si Rulesets externos agregan controles. Si no, habilitar PR obligatorio, revisión, checks Quality/E2E, prohibir force-push y borrado. Prioridad P1.
+La API de branches devuelve `protected: false`; `protection.enabled` es false y required status checks están `off` con listas vacías. La API de rulesets del repositorio, consultada con `includes_parents=true`, devolvió `[]`. La lectura directa de branch protection devolvió HTTP 403 por permisos de la integración y el endpoint organizacional de rulesets no está disponible en el conector. Por tanto, no se pudo verificar la política organizacional ni descartar reglas organizacionales. No se identificó una protección clásica verificable; no se afirma que se pueda saltar CI con certeza. Confirmar en GitHub con permisos administrativos. Si no hay reglas aplicables, exigir PR, revisión, checks Quality/E2E, prohibir force-push y borrado. Prioridad P1.
 
 ### R-SEC-02 — Autenticación y autorización ausentes
 
