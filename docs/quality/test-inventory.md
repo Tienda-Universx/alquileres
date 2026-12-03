@@ -27,7 +27,7 @@ Totales verificados en la auditoría base: 5 proyectos Vitest, 5 archivos Vitest
 | `tests/health-characterization.spec.ts`                       |     2 | Estado checking→online y estado offline                                                                                                      |
 | `tests/health-unmount.spec.ts`                                |     1 | Mantiene health pendiente, desmonta el App real bajo StrictMode y resuelve después; comprueba ausencia de commits visibles y errores          |
 
-**Verificación anterior (run #134, SHA `c13cf48d12c6339f7dd8fc4d79efda04c08d21b5`):** 5 proyectos Vitest, 8 archivos Vitest y 19 casos aprobados; 2 archivos Playwright y 3 casos aprobados. La prueba de desmontaje descrita abajo se agregó después de ese SHA y requiere CI propio.
+**Verificación anterior (run #134, SHA `c13cf48d12c6339f7dd8fc4d79efda04c08d21b5`):** 5 proyectos Vitest, 8 archivos Vitest y 19 casos aprobados; 2 archivos Playwright y 3 casos aprobados. La prueba de desmontaje se agregó después de ese SHA; su resultado se determina con los checks del PR sobre el SHA de seguimiento.
 
 ## Matriz de cobertura
 
@@ -43,7 +43,14 @@ Totales verificados en la auditoría base: 5 proyectos Vitest, 5 archivos Vitest
 | Config          | Ninguna                          | Inspección estática                                         | Confirmar preset sin duplicar opciones mediante typecheck dedicado     |
 | Database        | Ninguna                          | Inspección estática                                         | Sin código productivo que probar                                       |
 | Entorno         | Ninguna                          | Inspección estática                                         | Proceso server env/puerto por subprocess y ausencia de schema central  |
-| E2E             | Bootstrap conectado              | checking/offline                                            | Flujos inmobiliarios no implementados                                  |
+| E2E             | Bootstrap conectado              | checking/offline/desmontaje con health pendiente            | Flujos inmobiliarios no implementados                                  |
+
+## Totales de la rama
+
+- Vitest: 5 proyectos, 8 archivos, 19 casos.
+- Playwright: 3 archivos, 4 casos (bootstrap, checking/offline y desmontaje con health pendiente).
+- Total: 11 archivos de test y 23 casos.
+- Fixture auxiliar de UI: `apps/web/test-fixtures/unmount.html` (no se cuenta como archivo de test).
 
 ## Límites
 

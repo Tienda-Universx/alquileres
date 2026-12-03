@@ -9,7 +9,7 @@
 
 - **Hecho verificado:** comportamiento directamente observado en el código del commit base.
 - **Sin implementación:** capacidad que no existe en el código inspeccionado.
-- **Verificación automatizada:** run #131 fue una verificación anterior; run #134 verificó el SHA `c13cf48d12c6339f7dd8fc4d79efda04c08d21b5`. La prueba de desmontaje añadida en este seguimiento requiere una ejecución posterior sobre el nuevo SHA.
+- **Verificación automatizada:** run #131 fue una verificación anterior; run #134 verificó el SHA `c13cf48d12c6339f7dd8fc4d79efda04c08d21b5`. La prueba de desmontaje añadida en este seguimiento se valida mediante los checks del PR sobre el SHA que contiene estos cambios.
 
 ## API
 

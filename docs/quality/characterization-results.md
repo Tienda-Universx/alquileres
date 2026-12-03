@@ -6,7 +6,7 @@
 
 ## Estado de ejecución
 
-La ejecución #134 fue la verificación final del SHA previo `c13cf48d12c6339f7dd8fc4d79efda04c08d21b5`. Tanto Quality como E2E finalizaron correctamente. Este SHA todavía no incluía la prueba de desmontaje incorporada en el seguimiento actual; los cambios nuevos requieren CI sobre su propio SHA final.
+La ejecución #134 fue la verificación final del SHA previo `c13cf48d12c6339f7dd8fc4d79efda04c08d21b5`. Tanto Quality como E2E finalizaron correctamente. Este SHA todavía no incluía la prueba de desmontaje incorporada en el seguimiento actual; los cambios nuevos deben verificarse mediante los checks del PR sobre el SHA que los contiene.
 
 La ejecución local no fue posible: el entorno de trabajo no tiene un checkout del repositorio y el intento previo de clonación falló por resolución DNS de `github.com`. No se afirma que Vitest, Playwright, format, lint, typecheck o build se hayan ejecutado localmente. La validación de los cambios de este seguimiento debe realizarse mediante GitHub Actions.
 
@@ -53,6 +53,6 @@ No se cambiará una aserción únicamente para hacer pasar CI sin investigar la 
 - Playwright: 3 tests passed en 2 archivos.
 - Instalación: `bun install --frozen-lockfile` y Chromium passed.
 
-Los resultados anteriores describen exactamente el SHA #134. La prueba de desmontaje y la actualización del inventario de este seguimiento quedan pendientes de la nueva ejecución CI sobre el nuevo SHA.
+Los resultados anteriores describen exactamente el SHA #134. La ejecución #134 no cubre la prueba de desmontaje añadida después. Su validación corresponde a los checks del PR sobre el SHA de seguimiento; consultar allí el estado y la conclusión vigentes.
 
 Advertencia no bloqueante del runner observada previamente: `actions/checkout@v4` emite aviso de deprecación de Node.js 20; no se modificó CI por quedar fuera del alcance de esta caracterización.
