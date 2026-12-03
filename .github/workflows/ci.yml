@@ -22,13 +22,15 @@ jobs:
           bun-version: 1.4.5
       - run: bun install
       - name: Commit generated Bun lockfile (bootstrap only)
-        if: github.event_name == 'push' && !hashFiles('bun.lock')
+        if: github.event_name == 'push'
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add bun.lock
-          git commit -m "build: add Bun lockfile"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          if ! git ls-files --error-unmatch bun.lock >/dev/null 2>&1; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add bun.lock
+            git commit -m "build: add Bun lockfile"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
       - run: bun run format:check
       - run: bun run lint
       - run: bun run typecheck
