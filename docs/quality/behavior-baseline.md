@@ -9,7 +9,7 @@
 
 - **Hecho verificado:** comportamiento directamente observado en el código del commit base.
 - **Sin implementación:** capacidad que no existe en el código inspeccionado.
-- **Pendiente de ejecución:** test agregado cuya línea base todavía debe ejecutarse en CI; no se presenta como comportamiento confirmado por ejecución.
+- **Verificación automatizada:** los tests agregados pasaron en GitHub Actions (run #131, SHA `8e73d5b799dfe9244df8d7fd70a97280ed6e67d1`).
 
 ## API
 
@@ -26,7 +26,7 @@
 - Única ruta registrada: `GET /health`, que serializa el resultado de `checkHealth()`.
 - Middleware CORS permite los orígenes exactos `http://127.0.0.1:5173` y `http://localhost:5173`, y declara GET/OPTIONS.
 - No hay autenticación, autorización, logging de auditoría, middleware de errores, OpenAPI ni rutas de dominio.
-- Los tests aditivos de ruta y CORS están pendientes de ejecución.
+- Los cinco casos aditivos de ruta y CORS pasaron en CI.
 
 ### `apps/api/src/server.ts`
 
@@ -64,7 +64,7 @@
 - En respuestas exitosas parsea JSON y luego ejecuta `healthResponseSchema.parse`.
 - Errores de transporte, parseo JSON y Zod se propagan sin transformación.
 - No implementa timeout, retry, abort signal, headers propios ni serialización de errores.
-- Se agregaron tests de caracterización de URL, fetch, respuesta exitosa, HTTP no exitoso, JSON inválido, payload inválido y error de transporte. Resultados pendientes de ejecución.
+- Se agregaron tests de caracterización de URL, fetch, respuesta exitosa, HTTP no exitoso, JSON inválido, payload inválido y error de transporte. Los seis casos pasaron en CI.
 
 ### `packages/validations/src/index.ts`
 
@@ -80,7 +80,7 @@
 - Exporta únicamente el tipo discriminado `Result<T, E>`.
 - Rama exitosa: `{ ok: true, value: T }`; rama de error: `{ ok: false, error: E }`.
 - Es un tipo TypeScript sin función ni comportamiento runtime.
-- Se agregaron tests de ambas formas estructurales; pendientes de ejecución.
+- Se agregaron tests de ambas formas estructurales; pasaron en CI.
 
 ### `packages/config`
 
