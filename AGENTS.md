@@ -9,6 +9,7 @@ Alquileres is an open-source, multi-tenant rental-management SaaS. Its intended 
 The repository is in an early bootstrap stage. Do not infer implementation from the product vision or roadmap.
 
 Engineering priorities:
+
 1. Security, privacy, and strict tenant isolation.
 2. Financial correctness and immutable history.
 3. Clear domain boundaries and maintainability.
