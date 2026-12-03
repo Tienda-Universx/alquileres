@@ -33,8 +33,6 @@ jobs:
     needs: quality
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: chore/bootstrap-architecture
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
