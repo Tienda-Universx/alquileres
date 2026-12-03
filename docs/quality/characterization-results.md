@@ -56,6 +56,7 @@ No se cambiará una aserción únicamente para hacer pasar CI sin investigar la 
 - Instalación: `bun install --frozen-lockfile` y Chromium passed.
 
 Run #139: [GitHub Actions](https://github.com/Tienda-Universx/alquileres/actions/runs/47225201674), SHA `86b6844c6b42730440df49ecf9dc8353088abd1f`.
+
 - Quality job: `144677562905` — success. Format check (62 archivos), lint (64 archivos), typecheck, Vitest y build passed.
 - Vitest: 5 proyectos, 8 archivos, 19 tests passed.
 - E2E job: `144677786819` — success. Playwright: 4 tests passed en 3 archivos.
