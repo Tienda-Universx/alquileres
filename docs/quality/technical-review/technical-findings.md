@@ -128,18 +128,17 @@ Prioridades: P0 crítico inmediato; P1 alto impacto/bloqueante antes de ampliar 
 - **Propuesta:** migrar a una versión Node 24 compatible de checkout, revisar y fijar actions por SHA completo; publicar artifacts E2E con retención acotada y condición `if: failure()`.
 - **Tests necesarios:** validar que un E2E fallido deja trace/report descargable y que workflow sigue pasando con action actualizada.
 
-### F-010 — El README de arquitectura contiene una afirmación desactualizada
+### F-010 — La propuesta de arquitectura contenía una afirmación desactualizada sobre .env.example
 
 - **Ubicación:** `docs/architecture/architecture-decisions.md`, sección “Auditoría del scaffold”.
-- **Evidencia:** indica que `.env.example` está ausente, pero el archivo existe en la raíz y enumera NODE_ENV, API_HOST, API_PORT, WEB_PORT y VITE_API_BASE_URL.
-- **Problema:** contradicción documental verificable.
-- **Consecuencia:** decisiones futuras basadas en inventario incorrecto.
+- **Evidencia en main auditada:** el texto indicaba que `.env.example` estaba ausente, pero el archivo existe en la raíz y enumera `NODE_ENV`, `API_HOST`, `API_PORT`, `WEB_PORT` y `VITE_API_BASE_URL`.
+- **Problema:** contradicción documental verificable; la ausencia real es validación runtime centralizada, no la plantilla.
+- **Consecuencia:** inventario incorrecto de configuración.
 - **Impacto funcional:** ninguno directo.
 - **Riesgo de seguridad:** puede generar documentación de configuración incompleta.
-- **Prioridad/esfuerzo:** P2; bajo.
-- **Dependencias:** revisión documental.
-- **Propuesta:** corregir la observación para distinguir plantilla existente de validación runtime ausente.
-- **Tests necesarios:** revisión de enlaces y afirmaciones de inventario contra árbol real.
+- **Prioridad/esfuerzo original:** P2; bajo.
+- **Estado:** **corrección documental incluida en esta rama**: la propuesta ahora reconoce la plantilla existente y diferencia esa presencia de la validación Zod pendiente. La línea base auditada de `main` no cambia hasta que se integre PR #5.
+- **Tests necesarios:** revisión de la afirmación contra el árbol y sincronización futura de la plantilla con el schema runtime.
 
 ## P3 — conveniencia
 
