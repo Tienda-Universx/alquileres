@@ -32,15 +32,15 @@ Default deny. Los nombres de roles enviados por el navegador, claims de tenant o
 
 ## 3. Roles como plantillas de capabilities
 
-| Plantilla                | Capacidades habituales                                | Límites                                              |
-| ------------------------ | ----------------------------------------------------- | ---------------------------------------------------- |
-| Organization owner/admin | administrar membresías, configuración y cartera       | no elude límites legales ni aprobación financiera    |
-| Property manager         | administrar propiedades asignadas y mandatos          | solo alcance y vigencia del mandato                  |
-| Leasing operator         | preparar anuncios y contratos                         | no firma ni contabiliza por defecto                  |
-| Finance operator         | registrar pagos, conciliar, preparar liquidaciones    | posting/reversal con grants separados                |
-| Auditor                  | leer registros financieros/auditoría autorizados      | sin mutaciones                                       |
-| Owner/tenant portal      | acceso a recursos concretos por PartyPortalGrant      | no es Membership ni rol interno; sin acceso global   |
-| Support                  | soporte excepcional acotado                           | break-glass temporal, motivo, aprobación y auditoría |
+| Plantilla                | Capacidades habituales                             | Límites                                              |
+| ------------------------ | -------------------------------------------------- | ---------------------------------------------------- |
+| Organization owner/admin | administrar membresías, configuración y cartera    | no elude límites legales ni aprobación financiera    |
+| Property manager         | administrar propiedades asignadas y mandatos       | solo alcance y vigencia del mandato                  |
+| Leasing operator         | preparar anuncios y contratos                      | no firma ni contabiliza por defecto                  |
+| Finance operator         | registrar pagos, conciliar, preparar liquidaciones | posting/reversal con grants separados                |
+| Auditor                  | leer registros financieros/auditoría autorizados   | sin mutaciones                                       |
+| Owner/tenant portal      | acceso a recursos concretos por PartyPortalGrant   | no es Membership ni rol interno; sin acceso global   |
+| Support                  | soporte excepcional acotado                        | break-glass temporal, motivo, aprobación y auditoría |
 
 Son plantillas de configuración, no tipos de User. No introducir roles globales de propietario/inquilino. Roles custom pueden esperar a necesidades reales.
 
