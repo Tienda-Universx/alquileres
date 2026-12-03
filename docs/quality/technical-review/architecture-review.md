@@ -22,6 +22,7 @@ La arquitectura escrita es coherente como dirección: monolito modular, Clean Ar
 ### Backend y Clean Architecture
 
 Código actual:
+
 - `apps/api/src/server.ts` es el adaptador de runtime Bun y llama a `app.fetch`.
 - `apps/api/src/presentation/http/app.ts` crea Hono, configura CORS y registra health.
 - `apps/api/src/application/health-check.ts` contiene una función pura.
