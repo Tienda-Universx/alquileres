@@ -34,13 +34,13 @@ In a second terminal run `bun run dev:api`.
 
 | Script                   | Purpose                                  |
 | ------------------------ | ---------------------------------------- |
-| `dev` / `dev:api`       | Start web / API                          |
+| `dev` / `dev:api`        | Start web / API                          |
 | `build`                  | Build web and API                        |
 | `typecheck`              | Type-check all workspaces                |
-| `lint` / `format:check` | Biome lint / format verification         |
+| `lint` / `format:check`  | Biome lint / format verification         |
 | `format`                 | Apply Biome formatting                   |
-| `test` / `test:e2e`     | Unit and browser tests                   |
-| `verify`                 | Formatting, lint, typecheck, unit tests   |
+| `test` / `test:e2e`      | Unit and browser tests                   |
+| `verify`                 | Formatting, lint, typecheck, unit tests  |
 
 ## Architecture and Cloudflare
 
