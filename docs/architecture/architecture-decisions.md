@@ -1,140 +1,102 @@
-# Domain architecture decisions
+# Architecture decisions for the rental domain
 
-**Status:** Consolidated proposal for review; supplements ADR 0001 and ADR 0002.  
-**Date:** 2026-12-03
+**Estado:** Propuesta consolidada para revisión; no reemplaza ADR 0001/0002.  
+**Fecha:** 2026-12-03
 
-## 1. Modular monolith before microservices
+## Decisiones
 
-**Decision:** One API deployment and one database initially, with explicit bounded contexts and application interfaces.
+### D1. Monolito modular
 
-**Alternatives:** Microservice per context; one undifferentiated CRUD module.
+Un deployment API y límites explícitos por contexto (Identity & Access, Parties, Portfolio, Leasing, Finance, Documents, Operations, Audit). Sin microservicios hasta que escala/equipos/aislamiento operativo lo justifiquen. Cada módulo posee invariantes y puertos; evitar acceso directo a tablas ajenas.
 
-**Reason:** Distributed transactions, service discovery, duplicated authorization and operational overhead are not justified by the current scaffold. Clear module boundaries preserve future extraction options.
+### D2. User, Membership y Party son conceptos distintos
 
-**Consequence:** Modules own their invariants and persistence ports; cross-module access uses application contracts, not direct table coupling.
+Better Auth gestiona User/session. Membership otorga capacidades operativas por Organization. Party representa persona física o jurídica dentro de un tenant y puede no tener login. PartyRepresentation acredita representación entre Parties; PartyUserLink vincula una cuenta con una Party, sin otorgar Membership ni autoridad legal por sí sola.
 
-## 2. User identity is not owner/tenant persona
+Rechazado: enum global owner/tenant, tablas OwnerUser/TenantUser y directorio global de personas.
 
-**Decision:** Separate authenticated User, Organization Membership and organization-local Party. Owner, tenant, guarantor and representative are contextual relationships.
+### D3. Property workspace tenant-scoped; titularidad separada del mandato
 
-**Alternatives:** One user_type enum; separate OwnerUser/TenantUser tables; global person directory.
+Property pertenece a una Organization administradora y admite múltiples PropertyInterest hacia Parties locales. ManagementMandate registra la delegación de facultades y vigencia. No existe acceso automático entre tenants.
 
-**Reason:** One account may own one property and rent another; companies can own without login; tenants may be unregistered; legal entities can have multiple representatives. A global directory increases privacy and enumeration risk.
+Cambio de administradora crea expediente nuevo en el tenant destino mediante transferencia autorizada y auditada. No mueve automáticamente contratos, obligaciones, depósitos ni documentos; continuidad requiere tratamiento explícito. Co-administración multi-tenant fuera del MVP.
 
-**Consequence:** Party-user links require verification and grant no membership. Cross-organization identity matching needs separate consent design.
+Alternativas rechazadas: Property global enumerable, owner_user_id único, compartir tenant completo o permitir joins cross-tenant.
 
-## 3. Organization is the operational tenant
+### D4. Contratos versionados y partes múltiples
 
-**Decision:** Each operational aggregate belongs to one organization. Revalidate membership per use case; use composite tenant-aware FKs and PostgreSQL RLS as defense in depth.
+LeaseContract tiene varios ContractParty con rol/capacidad y Party representada opcional. Firmas y snapshots ejecutados son inmutables; modificaciones crean nuevas versiones/enmiendas. Renovación como nuevo contrato o enmienda queda determinada por jurisdicción/producto. No inferir responsabilidad financiera solo por rol.
 
-**Alternatives:** Middleware-only tenant checks; global resources plus ACL; one database per customer immediately.
+### D5. Ledger de doble partida e inmutable
 
-**Reason:** Middleware-only checks can be bypassed through nested IDs, joins, jobs and storage. Composite FKs/RLS add independent controls; per-customer DB is operationally premature.
+Cada asiento posted balancea por moneda; UYU y USD son libros separados. Correcciones por reverso/ajuste; pagos, cargos, depósitos, anticipos, gastos y liquidaciones son conceptos separados. Rechazado: saldo editable, movimiento mutable, float, neteo implícito y tratar depósitos como renta.
 
-**Consequence:** One property is managed by one organization in the initial model. Cross-organization management requires an explicit sharing/mandate design.
+### D6. Autorización contextual backend-first
 
-## 4. Ownership differs from management authority
+Better Auth RBAC da capabilities gruesas; cada caso de uso verifica Membership actual, tenant, permiso, relación con recurso, mandato/representación y estado. FKs compuestas + RLS + scope explícito de consultas son defensa en profundidad. Jobs revalidan contexto al ejecutarse.
 
-**Decision:** Ownership is a legal Party–Property relationship; management is a separate time-bounded mandate.
+### D7. Contratos Zod en límites, invariantes en dominio
 
-**Alternatives:** owner_user_id on Property; infer authority from membership.
+Compartir esquemas de transporte cuando web/API requieren consistencia; el dominio conserva value objects e invariantes independientes de Zod. DTO no es entidad de dominio.
 
-**Reason:** Co-ownership, legal entities, delegated managers and ownership changes cannot be represented safely by one owner field or a login.
+### D8. API REST versionada
 
-**Consequence:** Evidence, share semantics and mandate scope require legal/product review.
+REST /api/v1 con OpenAPI como contrato de web, móvil e integraciones. No documentar endpoints inexistentes; autorización y auditoría centralizadas en backend.
 
-## 5. Contract parties and amendments are explicit
+### D9. PostgreSQL adapter condicionado
 
-**Decision:** Lease is an organization-owned aggregate for a unit, with multiple ContractParty roles and immutable effective-dated versions.
+Mantener Hono Fetch-compatible y arranque Bun aislado. No seleccionar driver/pool hasta el spike ADR 0002. RLS, transacciones y SET LOCAL deben probarse con el pool/runtimes objetivo.
 
-**Alternatives:** one tenant_id/owner_id; mutate signed contract columns.
+### D10. Documentos como capacidades acotadas
 
-**Reason:** Co-tenants, guarantors, representatives and changing ownership are normal cases; signed terms must remain reconstructable.
+Metadata tenant-scoped, versiones inmutables, object keys opacos. Autorizar sobre sujeto antes de emitir URL corta; URL emitida es bearer hasta expirar. Upload en cuarentena/escaneo y retención requieren diseño operativo.
 
-**Consequence:** Signature, notice, deposit, renewal, termination and proration rules require jurisdiction-specific decisions.
+## Riesgos y mitigaciones
 
-## 6. Immutable double-entry ledger
+| Riesgo | Mitigación propuesta |
+|---|---|
+| IDOR / ID cross-tenant | scope explícito, FKs compuestas, RLS, pruebas negativas |
+| Pool reusa tenant context | SET LOCAL transaccional, rollback y tests de reuso |
+| Cambio de administrador filtra historial | expediente destino separado y transferencia explícita |
+| Mandato vencido pero job sigue activo | revalidar al ejecutar |
+| User/Party confundidos | separación de identidad, asociación y representación |
+| Edición de contrato firmado | snapshots/hash y versiones inmutables |
+| Doble contabilización | idempotencia, inbox/outbox y transacciones |
+| URL R2 compartida | TTL mínimo, alcance objeto y autorización previa |
+| Regla local incorrecta | revisión legal/contable antes de habilitar |
 
-**Decision:** Posted movements are balanced per currency and immutable. Corrections are linked reversals/adjustments. Use exact decimal/NUMERIC and decimal strings at API boundaries.
+## Auditoría del scaffold: correcciones futuras, no incluidas
 
-**Alternatives:** Mutable balance; editable transaction rows; float amounts; unbalanced signed movements.
+1. **.env.example ausente:** README instruye copiarlo. Crear plantilla segura y documentar variables solo cuando se defina configuración real; no incluir secretos.
+2. **TypeScript config duplicada:** comparar opciones efectivas y elegir una única fuente de verdad o presets por paquete; migrar sin alterar strictness.
+3. **packages/config sin uso:** decidir si es dueño de presets compartidos y consumirlo realmente, o retirarlo en un PR separado si no aporta valor. No mantener abstracción muerta.
+4. **CORS localhost:** mover allowlist por entorno a configuración validada; producción debe declarar orígenes exactos, métodos/headers mínimos y credentials coherentes. No usar wildcard con cookies.
+5. **Env validation ausente:** crear schema Zod server-only por aplicación, separar variables públicas Vite de secretos server, fail-fast sin imprimir valores; .env.example acompaña ese contrato.
+6. **Pruebas multi-tenant ausentes:** añadir test DB desechable para FKs compuestas, RLS, falta/limpieza de tenant context, IDOR, joins, batch, jobs, cache y R2; probar tenant A/B y roles revocados. No sustituir con mocks solamente.
 
-**Reason:** Mutable history undermines auditability. Balanced entries, idempotency and transactions make correctness testable.
+Estas correcciones son tareas independientes y no deben mezclarse con esta propuesta documental.
 
-**Consequence:** Chart of accounts, account mapping, rounding, fees, deposits and settlements need accounting review. UYU and USD never net together.
+## Decisiones que requieren intervención antes de implementar
 
-## 7. Better Auth identity with domain authorization
+- Países/jurisdicciones iniciales y validación legal de titularidad, representación, mandatos, firma, notificaciones, garantías, depósitos, renovación, terminación y cesión.
+- Criterios para copropiedad, porcentajes/derechos y evidencia aceptada.
+- Modelo comercial: tipos de organización, coadministración y transferencias.
+- Better Auth schema/plugin/RBAC, linking de cuentas y revocación de sesiones.
+- Driver PostgreSQL, pool, runtime y diseño RLS tras spike ADR 0002.
+- Plan de cuentas, reconocimiento de fondos, depósitos, anticipos, FX, impuestos, fees, mora, reembolsos, gastos y liquidaciones con contador.
+- Retención, privacidad, consentimiento, exportación y borrado.
+- Aprobación dual, break-glass y segregación de funciones.
+- Requisitos móviles de sesiones/offline y búsqueda.
 
-**Decision:** Better Auth owns authentication/session lifecycle and RBAC primitives. Application use cases enforce active membership, tenant scope, resource relationship, mandate and domain state.
+## Orden sugerido después de aprobación
 
-**Alternatives:** frontend-only roles; custom auth; global user roles.
+1. Resolver runtime/DB/Auth y controles de tenancy.
+2. Implementar tests negativos de aislamiento antes de CRUD.
+3. Implementar Party, PropertyInterest y ManagementMandate.
+4. Implementar Lease, participantes, versiones y evidencias.
+5. Validar plan contable y luego ledger/charges/payments en vertical slice.
+6. Documentos, incidencias, comunicaciones y notificaciones.
+7. OpenAPI + Zod en límites y clientes web/móvil.
+8. E2E de flujos reales.
 
-**Reason:** Coarse role grants cannot express access to a specific lease, party, property or document.
-
-**Consequence:** Validate exact Better Auth RBAC schema/plugin integration against the selected version before implementation.
-
-## 8. Shared Zod contracts, independent domain rules
-
-**Decision:** Share transport/input schemas where browser and API need identical structural validation. Keep domain invariants and value objects independent of Zod where practical.
-
-**Alternatives:** frontend-only validation; import browser schemas into domain; duplicate request schemas.
-
-**Reason:** Boundary validation should be consistent, while the domain must remain framework/library independent.
-
-**Consequence:** Application use cases validate DTOs and construct domain values; invariants are enforced regardless of caller.
-
-## 9. API-first REST
-
-**Decision:** External clients use REST under /api/v1/ with OpenAPI. Web and future Expo mobile consume the same API contract.
-
-**Alternatives:** browser-to-database access; web-only server actions.
-
-**Reason:** A versioned API centralizes authorization/audit and supports independent mobile/integration clients.
-
-**Consequence:** DTO compatibility and deprecation need policy. Do not document routes before implementation.
-
-## 10. Defer PostgreSQL adapter selection
-
-**Decision:** Keep Fetch-compatible Hono and isolate Bun startup. Choose driver/pooling only after the measured compatibility spike in ADR 0002.
-
-**Alternatives:** assume Bun TCP driver works in Workers; select an untested provider now.
-
-**Reason:** Runtime differences affect pooling, transactions, TLS and tenant context.
-
-**Consequence:** Do not implement schema/migrations before recording spike results.
-
-## 11. Authorization-first object storage
-
-**Decision:** Store tenant-scoped metadata and immutable versioned opaque R2 object references. Authorize the subject before issuing short-lived object-specific URLs.
-
-**Alternatives:** public bucket, client-controlled object keys, permanent URLs.
-
-**Reason:** Signed URLs are bearer capabilities and must be short-lived and narrowly scoped.
-
-**Consequence:** Upload scanning, type/size limits, retention and malware handling need operational design.
-
-## Decisions needed before implementation
-
-1. Organization types and property-management exclusivity.
-2. Applicable jurisdictions and lease/deposit/guarantee/notice rules.
-3. Better Auth RBAC integration and membership lifecycle.
-4. PostgreSQL driver, pool and RLS implementation after spike.
-5. Chart of accounts, payment rails, FX, fees, deposits, refunds and settlements.
-6. Identity verification, legal evidence and consent.
-7. Retention, privacy, export and erasure obligations.
-8. Dual approval thresholds for finance/admin actions.
-9. Mobile session and offline requirements.
-10. Search requirements for parties, addresses, properties and documents.
-
-## Suggested implementation order after approval
-
-1. Resolve runtime/database and Better Auth integration.
-2. Implement tenant context, membership policy and negative cross-tenant tests before business CRUD.
-3. Implement Party and Portfolio relationships/mandates.
-4. Implement Lease and versioning.
-5. Implement and test ledger/charge/payment invariants before provider integration.
-6. Add documents, claims, communications and notifications.
-7. Publish OpenAPI and shared Zod contracts with real routes.
-8. Add E2E workflows after vertical slices exist.
-
-This proposal does not imply that any item is implemented.
+La propuesta no significa que ninguna de estas capacidades esté implementada.

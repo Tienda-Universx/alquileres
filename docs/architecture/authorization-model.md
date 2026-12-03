@@ -1,97 +1,89 @@
 # Authorization and tenant isolation
 
-**Status:** Proposed security design.  
-**Date:** 2026-12-03
+**Estado:** Propuesta revisada.  
+**Fecha:** 2026-12-03
 
-## Authentication is not authorization
+## 1. Autenticación, identidad y permisos
 
-Better Auth verifies identity and manages sessions. A valid session establishes who is calling; it does not establish access to a requested organization, property, lease, party, financial record or document.
+Better Auth valida credenciales y sesiones. La sesión identifica un User; no otorga acceso automático a una Organization, Party, Property, Lease, documento o movimiento financiero.
 
-The server derives authorization context from the verified principal, requested organization selector, active membership, membership role capabilities, resource relationships and domain state. Client-supplied user IDs, owner/tenant flags, role names and permission decisions are never authority.
+- Membership es el vínculo activo User–Organization.
+- Roles se asignan a Membership y representan capacidades operativas dentro de esa organización.
+- Party y PartyUserLink representan actores legales y una asociación verificada de cuenta; no son roles RBAC ni Membership.
+- PartyRepresentation registra que una Party representa a otra, con alcance y vigencia; requiere evidencia y no equivale a que un User tenga sesión.
+- La autoridad para administrar una propiedad deriva de ManagementMandate vigente y de las capacidades de la Membership que ejecuta la operación.
 
-## Membership-scoped roles
+## 2. Evaluación de políticas
 
-Roles belong to a Membership, not globally to a User or Party. A user can be manager in Organization A, owner-party representative in B, and tenant in a particular lease in C. Role templates grant coarse capabilities; contextual policies still evaluate resource access.
+Cada caso de uso protegido debe:
 
-| Role template      | Typical capabilities                                        | Scope restrictions                          |
-| ------------------ | ----------------------------------------------------------- | ------------------------------------------- |
-| Organization admin | manage organization, members and role assignments           | no bypass of legal/financial invariants     |
-| Property manager   | manage assigned portfolio, mandates, leases and claims      | only assigned properties                    |
-| Leasing agent      | draft and manage permitted contracts                        | no financial posting by default             |
-| Finance operator   | record receipts, reconcile and prepare settlements          | posting/reversal may require stronger grant |
-| Accountant/auditor | read scoped financial/audit records                         | read-only                                   |
-| Owner portal       | view own property/lease statements and authorized documents | linked Party and property scope only        |
-| Tenant portal      | view own lease, charges, receipts, claims and messages      | linked Party and lease scope only           |
-| Support operator   | narrowly scoped support actions                             | time-limited break-glass, reason and audit  |
+1. Verificar sesión y obtener el principal desde Better Auth.
+2. Resolver la Organization solicitada como selector no confiable.
+3. Consultar Membership vigente desde el backend y comprobar su estado actual.
+4. Verificar la capability de la Membership.
+5. Cargar el recurso usando organization_id + id, nunca UUID aislado.
+6. Comprobar relación con Party/Property/Lease, asignación, mandato, representación y estado de negocio.
+7. Ejecutar transición permitida y persistir auditoría en la misma transacción cuando sea mutación.
 
-These are role templates, not hardcoded user types. The capability catalogue is controlled and versioned. Custom roles can be deferred until a concrete need appears.
+Default deny. Los nombres de roles enviados por el navegador, claims de tenant obsoletos y campos owner/tenant suministrados por cliente no son autoridad. React route guards son UX únicamente.
 
-## Policy evaluation
+## 3. Roles como plantillas de capabilities
 
-Use Better Auth RBAC for coarse permissions such as lease:read, lease:write, finance:payment:create, finance:journal:post and document:download. Application policies must additionally check:
+| Plantilla | Capacidades habituales | Límites |
+|---|---|---|
+| Organization owner/admin | administrar membresías, configuración y cartera | no elude límites legales ni aprobación financiera |
+| Property manager | administrar propiedades asignadas y mandatos | solo alcance y vigencia del mandato |
+| Leasing operator | preparar anuncios y contratos | no firma ni contabiliza por defecto |
+| Finance operator | registrar pagos, conciliar, preparar liquidaciones | posting/reversal con grants separados |
+| Auditor | leer registros financieros/auditoría autorizados | sin mutaciones |
+| Owner portal | ver expedientes y documentos de sus Party/propiedades | no obtiene acceso a toda la organización |
+| Tenant portal | ver contratos, cargos, recibos e incidencias propias | no obtiene acceso a otras Parties |
+| Support | soporte excepcional acotado | break-glass temporal, motivo, aprobación y auditoría |
 
-1. verified authenticated principal;
-2. active membership in requested organization;
-3. required capability granted to that membership;
-4. tenant-scoped resource lookup;
-5. resource relationship (assignment, party link, mandate or contract role);
-6. allowed domain state transition and approval requirements.
+Son plantillas de configuración, no tipos de User. No introducir roles globales de propietario/inquilino. Roles custom pueden esperar a necesidades reales.
 
-Default deny. Authorization belongs at application use-case boundaries. Hono middleware may resolve the trusted principal and candidate organization context but cannot replace resource-level policy. React guards are UX only.
+## 4. Aislamiento de datos
 
-## Request flow
+- Toda fila tenant-owned incluye organization_id y FKs compuestas con la misma columna.
+- Todas las consultas, joins, agregaciones, batch, exports, búsquedas y paginación filtran tenant.
+- RLS protege en profundidad; tenant context se establece transaccionalmente tras validar Membership. Runtime DB role no es owner ni BYPASSRLS.
+- FORCE ROW LEVEL SECURITY y separación de roles deben evaluarse en el diseño SQL final.
+- Un ID de otra organización produce respuesta indistinguible de no encontrado cuando corresponde; no revelar existencia.
+- No hay acceso directo entre tenants por PartyUserLink, coincidencia de identificador, mandato ni URL.
+- Cambio de administradora utiliza transferencia autorizada de datos, no una lectura cross-tenant.
+- Las APIs de almacenamiento verifican permiso sobre el documento y su sujeto antes de emitir URL corta; las URLs ya emitidas no pueden revocarse de forma fiable y deben tener TTL mínimo.
 
-```mermaid
-flowchart TD
- A[HTTP request] --> B[Verify Better Auth session]
- B --> C[Resolve principal]
- C --> D[Read organization selector]
- D --> E[Resolve active membership]
- E -->|missing or revoked| X[Deny]
- E --> F[Load resource scoped by organization]
- F --> G[Check capability, relationship and state]
- G -->|deny| X
- G -->|allow| H[Execute use case in tenant transaction]
- H --> I[Persist mutation and audit atomically]
- I --> J[Return safe DTO]
-```
+## 5. Procesos asíncronos y webhooks
 
-An organization ID in a URL/header is only a selector. Revalidate it against current membership on every protected use case; do not trust a previously selected organization cached in a client token.
+Un job contiene tenant, actor iniciador o identidad de servicio, tipo de acción, recurso, correlation/idempotency key y contexto mínimo; nunca se basa únicamente en un permiso copiado al encolarse. Al ejecutarse, vuelve a validar tenant, estado del recurso, membership/mandato y autorización delegada. Los jobs obsoletos se cancelan o pasan a revisión.
 
-## Defense in depth
+Webhooks verifican firma, proveedor, evento único y relación con la cuenta/tenant esperada. No aceptar tenant_id arbitrario del payload. Inbox/outbox transaccional evita duplicados y pérdida de eventos.
 
-- Tenant-owned rows carry organization_id and composite tenant-aware foreign keys.
-- PostgreSQL RLS uses transaction-local organization context established only after membership verification.
-- Application DB role cannot bypass RLS; context is cleared by transaction boundaries and safe under connection pooling.
-- Background jobs carry tenant plus actor/service identity and revalidate scope when executed.
-- Cache keys, object-storage keys, search indexes, exports and async messages include tenant scope.
-- Missing tenant context fails closed.
-- R2 download/upload authorization checks the document and its business subject before issuing short-lived object-specific URLs.
+## 6. RLS y amenazas
 
-Never fetch a tenant-owned resource by UUID alone. Apply this to nested IDs, batch requests, filters, exports, webhooks and signed URLs. Return safe, consistent errors that do not reveal another tenant's resource existence.
+RLS no reemplaza autorización de dominio. Un pool mal configurado puede reutilizar contexto de otra solicitud; usar SET LOCAL dentro de transacción y probar limpieza/rollback. El runtime no puede cambiar libremente de tenant fuera del contexto autorizado. SQL injection sigue siendo riesgo crítico: parametrizar queries, reducir privilegios y no permitir SQL arbitrario.
 
-## Sensitive actions and audit
+Documentos: object keys opacos; nunca usar un UUID adivinable como autorización. Caches, logs, analytics, indexadores y URLs firmadas deben preservar tenant scope. Evitar que logs expongan documentos, identificadores legales o tokens.
 
-Require stronger capabilities and possibly dual approval for administrator assignment/revocation, signed-contract amendments, journal posting/reversals, owner settlements, sensitive exports, party identity linking and support break-glass. Record actor, organization, action, target, time, correlation, reason/approval and outcome. Do not record credentials, payment secrets or document bodies.
+## 7. Matriz de pruebas negativas
 
-## Required authorization tests
+| Escenario | Resultado esperado |
+|---|---|
+| Anónimo / sin Membership | deny |
+| Membership suspendida/revocada | deny inmediatamente |
+| Capability ausente | deny |
+| UUID de otro tenant | deny sin confirmar existencia |
+| Misma organización, Party no relacionada | deny |
+| Mandato expirado/revocado | deny operación delegada |
+| PartyUserLink revocado | deny acceso del usuario a esa Party |
+| Representación expirada | deny acción en nombre de representado |
+| Rol revocado tras crear sesión | deny tras revalidación |
+| Job en cola antes de revocación | revalidar y cancelar/denegar |
+| URL/R2 object key de otro tenant | deny antes de emitir URL |
+| Batch con IDs de tenants mezclados | rechazar o aislar sin filtración |
+| Reutilización de conexión DB | no conservar tenant previo |
+| Transferencia de expediente incompleta | no habilitar acceso parcial no autorizado |
 
-| Case                                        | Expected result                     |
-| ------------------------------------------- | ----------------------------------- |
-| Anonymous request                           | deny                                |
-| Authenticated without membership            | deny                                |
-| Suspended/revoked membership                | deny                                |
-| Active membership without capability        | deny                                |
-| Resource ID from another organization       | deny without existence leak         |
-| Same organization but unrelated party/lease | deny                                |
-| Correct party relationship and capability   | allow                               |
-| Manager outside assigned property scope     | deny                                |
-| Revoked party-user link                     | deny                                |
-| Role revoked after session issuance         | deny after server-side revalidation |
-| Stale background job                        | deny or safely cancel               |
-| R2 key from another tenant                  | deny                                |
-| Batch request mixing tenant IDs             | reject/isolate safely; never leak   |
+## 8. Decisiones pendientes
 
-## Open decisions
-
-Better Auth RBAC plugin/schema compatibility; exact capability vocabulary; custom roles in MVP; dual-control thresholds; support break-glass approvers; organization switching and session invalidation; RLS context variable and DB role after driver/pool spike.
+Plugin/esquema RBAC exacto de Better Auth; invalidación de sesiones al revocar Membership; vocabulario de capabilities; doble aprobación; break-glass; RLS y pool tras ADR 0002; identidad de jobs; política de transferencia y TTL de URLs.

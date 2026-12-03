@@ -1,97 +1,135 @@
 # Domain model
 
-**Status:** Proposed for review. No domain implementation is included.  
-**Date:** 2026-12-03
+**Estado:** Propuesta revisada; no implementada.  
+**Fecha:** 2026-12-03
 
-## Principles and boundaries
+## 1. Principios
 
-Authentication identity is not a business persona. Owner, tenant, guarantor and manager are contextual roles on legal/property/contract relationships, not mutually exclusive user types. Operational aggregates belong to one organization. Posted financial facts are immutable.
+- Una cuenta autenticada no es una persona jurídica ni un rol inmobiliario.
+- Propietario, arrendador, inquilino, garante, representante y administrador son capacidades o relaciones contextuales, no tipos mutuamente excluyentes de usuario.
+- Cada organización opera un espacio de trabajo inmobiliario aislado. Una propiedad puede tener titulares legales distintos de la organización que la administra.
+- Los contratos y hechos financieros conservan su historia; no se reescriben para reflejar cambios posteriores.
+- Empezar con un monolito modular. El dominio no depende de Hono, Better Auth, Drizzle, PostgreSQL, Bun, React ni Cloudflare.
 
-Start with a modular monolith in the API, divided into Identity & Access, Parties, Portfolio, Leasing, Finance, Documents, Operations and Audit contexts. Domain code remains independent of Hono, React, Better Auth, Drizzle, PostgreSQL, Bun and Cloudflare. Contexts communicate through explicit application interfaces; separate deployments are not justified yet.
+## 2. Identidad, persona y organización
 
-## Identity, organization and party
+### User
 
-- **User:** authenticated account. Better Auth owns credentials and sessions; the domain stores a stable subject reference and minimal application state.
-- **Organization:** operating tenant and security boundary (e.g. property manager or owner organization).
-- **Membership:** relation between User and Organization, with status and organization-specific role assignments. A user may have memberships in many organizations with different roles.
-- **Party:** organization-local legal actor, either natural person or legal entity. It can exist without an account. A company can own property; a tenant can be represented before registering; one person can be owner in one lease and tenant in another.
-- **Party-user link:** verified association between an account and an organization-local Party. It does not create organization membership or grant permissions. Multiple representatives may link to a company party; one user may link to several party records.
+Cuenta de autenticación administrada por Better Auth: credenciales, sesiones y sujeto estable. La aplicación puede mantener un perfil mínimo referenciado por el identificador de Better Auth, pero no duplica credenciales ni sesiones.
 
-Do not create separate OwnerUser and TenantUser tables or a global enumerable person directory. Each organization keeps its own party representation to limit cross-tenant discovery and data leakage. Cross-organization identity matching requires a separate consent/privacy design.
+### Party
 
-## Portfolio
+Actor legal o comercial representado dentro de una organización. Tiene tipo `natural_person` o `legal_entity`; puede existir sin cuenta. Los datos personales y de identificación se mantienen por tenant y con acceso restringido. No se crea un directorio global enumerable de personas.
 
-- **Property:** real-estate asset, address and stable identifiers.
-- **Unit:** rentable subspace; a standalone asset can have one explicit unit rather than duplicating property records.
-- **Property relationship:** time-bounded relationship between a Party and Property/Unit, such as legal ownership, usufruct or authorized contact.
-- **Management mandate:** explicit, time-bounded authority to advertise, contract, collect or administer. Ownership does not imply management authority.
-- **Property history:** status and relationship transitions are retained.
+Una persona o empresa puede tener registros Party locales distintos en organizaciones distintas. La correspondencia entre ellos no se infiere por nombre/documento y no concede acceso cruzado. Una futura función de identidad federada requiere consentimiento, verificación, propósito y reglas de privacidad explícitas.
 
-Support multiple co-owners, but exact ownership-share semantics and evidence requirements need legal/product review. A property is managed by one organization in the initial model. Joint management across organizations is an open decision, not a reason to weaken tenant scope.
+### Membership
 
-## Leasing
+Vincula User con Organization. Define estado y roles/permisos operativos de esa organización. Es independiente de Party. Ser representante de una empresa, titular de un inmueble o inquilino no crea por sí solo una Membership.
 
-A LeaseContract belongs to one Organization and one rentable Unit. It contains lifecycle state, term, rent amount/currency, due-date rule, guarantee/deposit terms, version and amendment history.
+### Representación y vinculación de cuenta
 
-ContractParty links organization-local Parties with roles: landlord, tenant, co-tenant, guarantor, representative or witness. A guarantor is not implicitly a tenant. Multiple tenants and landlords are supported. A Party may have different roles across contracts.
+- `PartyRepresentation`: Party persona representante → Party entidad representada, con alcance, vigencia y evidencia.
+- `PartyUserLink`: asocia User con Party local tras verificación. Puede haber varios usuarios vinculados a una entidad y un usuario vinculado a diferentes Party. Revocarla no borra la Party ni sus contratos.
+- Una representación legal es un hecho de dominio con vigencia y evidencia; un enlace de cuenta solo prueba asociación de acceso. No son intercambiables.
 
-Signed terms are preserved as immutable version snapshots. Changes create a ContractAmendment/ContractVersion with effective date, actor and audit event; do not overwrite the signed terms. Legal signature, notice, renewal, deposit and termination behavior require jurisdiction-specific decisions.
+Una misma persona puede ser Party arrendadora en un contrato y Party inquilina en otro, incluso en organizaciones distintas, sin cambiar su User ni asignarse un tipo global.
 
-## Finance
+## 3. Propiedades, titularidad y administración
 
-Finance owns Charges, Payments, PaymentAllocations, FinancialAccounts, JournalEntries, JournalLines, Expenses and Settlements. Balances are derived from posted journal entries or transactionally maintained projections. Every journal entry balances per currency; UYU and USD are never implicitly combined. Reversals and adjustments are new linked entries.
+### Property y Unit
 
-## Documents, operations and audit
+En la primera versión, Property es un expediente operativo perteneciente a una única Organization (tenant), con una o más Unit. No es un registro global visible a todos. La dirección, identificadores, estado operativo y relaciones de trabajo quedan dentro de ese tenant.
 
-Document metadata is organization-scoped and subject to resource authorization before a short-lived R2 URL is issued. New file content creates a new immutable version.
+### Titularidad
 
-Claims/incidents have reporter, affected property/unit/lease, assignee, status, priority and append-only events. Conversations/messages have organization context and participant visibility policies. Notifications are delivery intents, not business source-of-truth. AuditEvent captures actor, organization, action, target, timestamp, correlation and safe metadata.
+`PropertyInterest` relaciona Property con una Party local y un tipo de interés (por ejemplo, titularidad declarada), vigencia, porcentaje opcional, evidencia y estado de verificación. Admite múltiples cotitulares. Los porcentajes no se interpretan como conclusión legal ni se fuerzan a sumar 100% hasta definir cómo registrar usufructo, nuda propiedad, indivisión u otros derechos con asesoramiento jurídico.
 
-## Conceptual relationships
+La Party del titular es una representación local del actor legal; no implica que esa organización sea propietaria ni que tenga acceso al tenant donde ese actor tenga otros expedientes.
+
+### Mandato de administración
+
+`ManagementMandate` es un acuerdo explícito entre una Party mandante (o conjunto de titulares según validación legal) y la Organization administradora. Registra alcance granular (publicar, negociar, firmar, cobrar, gestionar gastos, etc.), inmueble/unidades, vigencia, evidencia, revocación y actor que lo registró. El sistema no infiere facultades a partir de la titularidad, de un rol de usuario ni de la mera Membership.
+
+La Organization que administra mantiene el Property workspace tenant-scoped. El mandato autoriza operaciones dentro de ese workspace; no abre automáticamente datos de otras organizaciones.
+
+### Cambio de administrador
+
+El cambio de administradora no transfiere automáticamente todo el tenant ni habilita lectura cruzada:
+
+1. Se registra el fin/revocación del mandato anterior y se conserva su historial.
+2. La nueva organización crea su propio expediente Property y Party locales, con un paquete de transferencia explícitamente autorizado.
+3. Se conservan referencias de procedencia al expediente anterior, manifiesto de documentos y hashes; los datos personales se transfieren solo con base y alcance autorizados.
+4. Contratos activos, depósitos, cobros pendientes y obligaciones no se mueven automáticamente. Su cesión, novación, administración delegada o continuidad exige decisión legal/operativa explícita y registro de quién responde por cada período.
+5. La organización anterior conserva sus registros históricos sujetos a retención; la nueva no obtiene acceso directo a ellos.
+
+**Decisión de MVP:** un Property workspace tiene una sola Organization administradora a la vez. Co-administración simultánea entre tenants queda fuera del MVP. Si se necesita, debe diseñarse como delegación de capacidades limitada y auditada, no como compartir el tenant completo.
+
+## 4. Alquileres y contratos
+
+`LeaseContract` es un agregado de una Organization y una Unit de su expediente. Contiene condiciones comerciales, moneda, fechas, regla de vencimiento y estado. Los importes se representan con decimal exacto y moneda explícita.
+
+`ContractParty` admite varios roles y participantes: arrendador(es), inquilino(s), co-inquilino(s), garante(s), representante(s), testigo(s) u otros roles definidos. Incluye la Party que actúa, la Party representada opcional, capacidad/rol, vigencia y evidencia de autoridad. El garante no se convierte automáticamente en inquilino ni deudor de cada cargo.
+
+Un contrato puede tener varios inquilinos y varios titulares/arrendadores. La responsabilidad económica de cada participante no se deduce del rol; debe estar expresada en los términos contractuales validados.
+
+### Versiones, firmas y ciclo de vida
+
+- Cada borrador puede editarse hasta su ejecución.
+- Cada versión ejecutada conserva snapshot canónico, hash, fecha efectiva, firmantes/capacidad, evidencia de firma y artefacto documental inmutable.
+- Una modificación posterior crea una enmienda/version nueva; nunca altera el snapshot firmado.
+- Renovación puede ser nuevo contrato o enmienda según jurisdicción y decisión del producto; se conserva el vínculo con el contrato precedente.
+- Terminación, rescisión, vencimiento, entrega y avisos se registran como eventos con fecha efectiva, actor, evidencia y motivo; no se borran versiones anteriores.
+- La firma electrónica, notificación válida, formalidades, garantías, depósitos y efectos de terminación requieren validación legal por jurisdicción.
+
+## 5. Finanzas, documentos y operaciones
+
+El contexto Finance gestiona cargos, pagos, asignaciones, depósitos, reembolsos, gastos, asientos, liquidaciones y saldos derivados. Los movimientos contabilizados son inmutables y separados por moneda. Ver `financial-domain.md`.
+
+Los documentos tienen metadata tenant-scoped y versiones inmutables. La autorización se evalúa sobre el sujeto de negocio antes de emitir URL temporal de R2. Claims/incidencias, mensajes y notificaciones tienen política explícita de participantes y eventos históricos. Auditoría captura actor humano/servicio, tenant, acción, objetivo, tiempo, correlación y motivo seguro.
+
+## 6. Relaciones conceptuales
 
 ```mermaid
 erDiagram
   USER ||--o{ MEMBERSHIP : joins
   ORGANIZATION ||--o{ MEMBERSHIP : contains
   ORGANIZATION ||--o{ PARTY : scopes
-  USER ||--o{ PARTY_USER_LINK : links
-  PARTY ||--o{ PARTY_USER_LINK : represents
-  ORGANIZATION ||--o{ PROPERTY : manages
+  PARTY ||--o{ PARTY_REPRESENTATION : represents
+  PARTY ||--o{ PARTY_USER_LINK : linked_account
+  USER ||--o{ PARTY_USER_LINK : linked_to
+  ORGANIZATION ||--o{ PROPERTY : operates
   PROPERTY ||--o{ UNIT : contains
-  PARTY ||--o{ PROPERTY_RELATIONSHIP : relates
-  PROPERTY ||--o{ PROPERTY_RELATIONSHIP : concerns
-  UNIT ||--o{ LEASE_CONTRACT : leased_as
-  ORGANIZATION ||--o{ LEASE_CONTRACT : scopes
-  LEASE_CONTRACT ||--o{ CONTRACT_PARTY : has
+  PROPERTY ||--o{ PROPERTY_INTEREST : has
+  PARTY ||--o{ PROPERTY_INTEREST : holds
+  ORGANIZATION ||--o{ MANAGEMENT_MANDATE : grants_workspace
+  PARTY ||--o{ MANAGEMENT_MANDATE : mandates
+  UNIT ||--o{ LEASE_CONTRACT : leased
+  LEASE_CONTRACT ||--o{ CONTRACT_PARTY : parties
   PARTY ||--o{ CONTRACT_PARTY : participates
-  LEASE_CONTRACT ||--o{ CHARGE : generates
+  LEASE_CONTRACT ||--o{ CONTRACT_VERSION : versions
+  LEASE_CONTRACT ||--o{ CHARGE : creates
   PAYMENT ||--o{ PAYMENT_ALLOCATION : allocates
-  CHARGE ||--o{ PAYMENT_ALLOCATION : receives
+  CHARGE ||--o{ PAYMENT_ALLOCATION : paid_by
   JOURNAL_ENTRY ||--|{ JOURNAL_LINE : contains
-  ORGANIZATION ||--o{ AUDIT_EVENT : records
 ```
 
-This is a conceptual diagram. Persisted tenant-owned relationships must carry organization scope in keys and foreign keys.
+Las relaciones tenant-owned incluyen `organization_id` en claves y FKs. El diagrama es conceptual, no DDL.
 
-## Lifecycles and invariants
+## 7. Invariantes y escenarios
 
-- Membership: invited → active → suspended/revoked. Re-check membership server-side on every protected use case.
-- Property relationship/mandate: pending → active → ended/revoked, with effective dates.
-- Lease: draft → pending-signature → active → ended/terminated/expired. Only explicit use cases may perform transitions.
-- Contract versions are monotonic and effective-dated.
-- Charge/payment may be pending; posting is explicit and idempotent.
-- Posted journal entries/lines cannot be updated or deleted by application roles.
-- Claims and document versions preserve history.
+- Membership activa se vuelve a comprobar en cada caso de uso.
+- Un Property workspace tiene un tenant propietario operativo; no se comparte implícitamente.
+- Titularidad y mandato son relaciones distintas, temporales y auditadas.
+- Un cambio de mandato no altera retroactivamente contratos ni movimientos.
+- Party puede existir sin User; PartyUserLink no concede Membership.
+- ContractVersion ejecutada no se modifica; enmiendas agregan versiones.
+- Un pago parcial deja saldo abierto; un anticipo no aplicado permanece como crédito no aplicado.
+- Reversos y ajustes financieros son nuevos eventos vinculados al original.
+- Un usuario de organización A no puede consultar UUIDs de organización B, ni por API, batch, exportación, caché, búsqueda, R2 o job.
 
-## Scenarios
+Escenarios de prueba: dos copropietarios y una empresa administradora; mandato revocado y nueva administradora; User vinculado a Party distinta en dos tenants; dos inquilinos, garante y representante; modificación firmada; pago parcial y anticipo; job atrasado tras revocar Membership.
 
-1. One account links to Party A in Organization X as property owner and Party B in Organization Y as tenant. Both relationships are valid and independent.
-2. A company Party owns a property without a login; its authorized representative may later link an account.
-3. A lease has two tenant parties and one guarantor. The guarantor is not automatically billed as tenant.
-4. A manager in Agency A guesses a UUID from Agency B. Tenant-scoped lookup and policy deny access without revealing existence.
-5. A signed lease receives a rent amendment. The old snapshot remains available; the new version has an effective date.
-6. A payment allocation is wrong. The correction is represented by a reversal and a new allocation, not an edit.
+## 8. Decisiones pendientes
 
-## Decisions still required
-
-Organization operating models; cross-organization property management; evidence and ownership shares; jurisdictional lease/deposit/guarantee/notice rules; multi-currency lease policy; payment rails and chargeback rules; expense allocation; settlement periods; retention and erasure obligations.
+Jurisdicción y forma de acreditar titularidad/representación; porcentajes y derechos reales; facultades del mandato y revocación; coadministración; continuidad/cesión contractual al cambiar administrador; firma y avisos; privacidad, retención, exportación y borrado; responsabilidades de co-inquilinos/garantes.

@@ -1,89 +1,94 @@
-# Financial domain: payments and immutable ledger
+# Financial domain: immutable ledger and rental accounting boundaries
 
-**Status:** Proposed; no accounting workflows are implemented.  
-**Date:** 2026-12-03
+**Estado:** Propuesta de dominio; no implementada ni validada contablemente.  
+**Fecha:** 2026-12-03
 
-## Invariants
+## 1. Invariantes
 
-- Posted financial history is immutable.
-- All amounts are exact decimal values with explicit ISO 4217 currency.
-- UYU and USD are independent; never silently compare, sum, net or convert them.
-- Payment ingestion, allocation, posting, reversal and audit are idempotent and transactional.
-- Balances derive from posted journal entries or rigorously maintained transactional projections.
-- Every movement is scoped to an organization, actor/service and business source.
-- Do not invent tax, legal, accounting, fee or deposit rules.
+- Hechos contabilizados no se editan ni eliminan.
+- Cada asiento se balancea por moneda; UYU y USD nunca se suman, compensan ni convierten implícitamente.
+- Importes exactos: NUMERIC/decimal, nunca IEEE-754 float. API usa strings decimales + currency.
+- Cargos, pagos, asignaciones, reversos y posting son operaciones idempotentes, autorizadas y transaccionales.
+- Saldo se deriva del ledger; una proyección se actualiza en la misma transacción y puede reconstruirse.
+- Toda operación tiene tenant, actor humano/servicio, fuente, timestamp, correlation e idempotency.
+- Ninguna regla tributaria, legal o contable uruguaya se presupone en esta propuesta.
 
-## Concepts
+## 2. Separar obligación, flujo de fondos y contabilidad
 
-- **Charge:** obligation due under a lease or approved expense/adjustment.
-- **Payment:** receipt of funds, possibly pending provider confirmation.
-- **Allocation:** applies some or all of a payment to one or more charges.
-- **Journal entry:** posted balanced accounting event with debit/credit lines.
-- **Reversal:** new entry offsetting a previous posted entry and referencing it.
-- **Adjustment:** new entry correcting amount/classification while preserving the original.
-- **Expense:** cost with supplier, category, evidence and allocation policy.
-- **Settlement:** period snapshot of amounts due to/from a party, including traceable source lines.
+- **Charge:** importe exigible según contrato/política aprobada.
+- **Payment:** recepción confirmada o pendiente de fondos; no implica que se haya aplicado a una deuda.
+- **Allocation:** aplicación parcial/total de un Payment a uno o más Charges.
+- **Unapplied credit:** fondos recibidos aún no asignados; no se convierten automáticamente en ingreso ni cancelan cualquier cargo.
+- **JournalEntry/JournalLine:** representación contable balanceada de un hecho.
+- **DepositPosition:** obligación/posición asociada a depósito recibido, separada de renta; clasificación depende de custodia y criterio contable.
+- **GuaranteeInstrument:** garantía no dineraria (tipo, proveedor, cobertura, vigencia, evidencia y estado), no dinero recibido.
+- **Expense:** gasto documentado y clasificado; su imputación a propietario/inquilino depende de contrato y reglas validadas.
+- **Settlement:** snapshot versionado de cálculo por parte, período y moneda, no un saldo editable.
 
-## Currency and precision
+No equiparar Payment con ingreso, Charge con asiento ni Settlement con payout bancario.
 
-Persist money using PostgreSQL NUMERIC and decimal arithmetic, never JavaScript binary floating-point number. Serialize API amounts as decimal strings (e.g. "12500.00") plus currency. Define permitted scale, minor-unit precision and rounding mode per currency and payment provider. Internal precision may exceed settlement precision, but posting validates the applicable policy.
+## 3. Libro mayor de doble partida
 
-A currency conversion, if introduced, is a distinct event containing source/target amounts, rate, source, effective timestamp and rounding policy. Original entries remain unchanged.
+Cada asiento contabilizado tiene una sola moneda, al menos dos líneas positivas, débitos = créditos, cuenta y fuente válidas. Los borradores pueden cambiarse; posted entry y sus líneas son append-only. El runtime no tiene UPDATE/DELETE sobre hechos contabilizados; los controles DB y auditoría deben reforzarlo.
 
-## Journal model
+Ejemplo exclusivamente ilustrativo, no un plan de cuentas aprobado:
 
-Each journal entry uses exactly one currency and at least two positive-amount lines. Debits equal credits in that currency. Example (illustrative account mapping only):
+| Cuenta ilustrativa | Lado | Importe | Moneda |
+|---|---|---:|---|
+| Caja / clearing | Débito | 12,500.00 | UYU |
+| Cuenta por cobrar | Crédito | 12,500.00 | UYU |
 
-| Account           | Side   |    Amount | Currency |
-| ----------------- | ------ | --------: | -------- |
-| Cash / clearing   | Debit  | 12,500.00 | UYU      |
-| Tenant receivable | Credit | 12,500.00 | UYU      |
+Un error se corrige con asiento de reverso vinculado al original y asiento correcto/ajuste. La reversión parcial requiere que el acumulado revertido no supere el saldo original no revertido. Cada reverso incluye motivo, actor, aprobación cuando corresponda y referencia al asiento origen.
 
-Lifecycle: draft → validated → posted. Application DB roles cannot UPDATE/DELETE posted entries or lines. A correction creates a linked reversal, then a corrected entry, preserving source references, reason and audit trail. Partial reversals require explicit policy and may not exceed the unreversed original amount.
+## 4. Depósitos, garantías y anticipos
 
-## Charges and due dates
+- Depósito en efectivo: registrar recepción, titular/pagador, contrato, moneda, monto, custodio/ubicación operativa, estado y obligación de devolución. No clasificarlo como renta por defecto.
+- Devolución total/parcial: evento de salida vinculado al depósito y al recibo original; registrar deducciones disputadas como hechos separados y documentados, nunca editar la recepción.
+- Garantía no dineraria: instrumento independiente con emisor, cobertura declarada, vigencia, condiciones, evidencia y eventos de renovación/ejecución/liberación. No inventar su tratamiento.
+- Anticipo: pago recibido con crédito no aplicado. Asignarlo a cargos futuros solo con regla/consentimiento y trazabilidad; no crear cargos futuros ficticios para cuadrar.
+- Garantía de terceros y responsabilidad de garantes dependen del contrato y de validación legal; rol garante no implica automáticamente débito a su Party.
 
-Generate charges deterministically from approved lease terms. A unique source/idempotency key prevents rerun duplication. Due dates are civil dates in the contract/organization timezone, not UTC timestamps plus 24-hour durations.
+Tratamiento jurídico/contable, custodia, plazo, deducciones y devolución de depósitos requieren asesoramiento local.
 
-Define month-end, leap-year, weekend, holiday, grace-period and timezone-change behavior before implementing recurrence. A lease amendment must not rewrite posted historic charges. Corrections use credit/debit adjustments.
+## 5. Cargos, vencimientos e impagos
 
-## Payments and allocation
+Cargos recurrentes se generan desde versión contractual y política aprobada con source/idempotency key única. Un cambio contractual no reescribe cargos ya posteados: crea ajuste o crédito/débito. Vencimientos son fechas civiles en zona horaria definida.
 
-Possible provider lifecycle: initiated → pending → confirmed → posted, or failed/cancelled/reversed. Actual states depend on selected payment rails. Verify webhook signatures, validate payloads, deduplicate provider event IDs, and reconcile amount, currency and merchant reference before posting.
+Recargos por mora, intereses, períodos de gracia, feriados, prorrateo, redondeo y ejecución de garantías permanecen deshabilitados hasta validar contrato, jurisdicción y reglas contables. No calcular penalidades por una heurística genérica.
 
-Enforce organization-scoped idempotency keys and unique provider references. A payment may allocate across charges; a charge may receive multiple payments. Enforce allocated total ≤ confirmed receipt less valid prior allocations/reversals, and require payment/charge/allocation currency equality. Allocation, journal and audit writes are atomic. Unallocated balance is explicit. Corrections reverse/compensate rather than edit.
+## 6. Pagos, asignaciones, devoluciones y reembolsos
 
-Prevent concurrent over-allocation with row locks in deterministic order or optimistic/serializable concurrency and bounded retry. Do not assume overpayments, refunds, chargebacks, cash, escrow or fees until product/provider policy is defined.
+Un Payment puede quedar pending/confirmed/failed/cancelled según proveedor. Verificar firma del webhook, evento único, tenant/cuenta comercial esperada, monto, moneda y referencia. No confiar en tenant_id del payload.
 
-## Balances, expenses and settlements
+Una asignación puede cubrir parcialmente un cargo; varios pagos pueden cubrir un cargo. Imponer igualdad de moneda y suma asignada <= fondos confirmados netos de asignaciones válidas/reversiones. El remanente es crédito no aplicado.
 
-Ledger is source of truth. A balance projection is allowed only if updated in the same transaction as posting, rebuildable from journal, periodically reconciled and not directly editable. A balance always has one organization, account and currency.
+Reembolso/refund es un flujo de pago saliente nuevo, idempotente y vinculado al pago/recibo original; no borrar ni reducir el pago recibido. Chargeback, rechazo bancario y devolución fallida son eventos distintos y requieren conciliación. No prometer reversibilidad instantánea de pagos externos.
 
-Expenses link supplier, property/unit, category, incurred date, currency and evidence. Allocation may be direct, percentage, area, unit count or another approved basis; do not choose without product review.
+Evitar doble aplicación concurrente con locks en orden determinista o control optimista/serializable con retry acotado. Idempotency key única por tenant + operación; provider event ID único por proveedor/cuenta. Persistir resultado previo para retries.
 
-A settlement is a versioned calculation snapshot for a period, party and currency. Drafts may be recalculated; posted settlements are immutable. Later corrections create linked settlement adjustments and journal entries. Never net UYU and USD.
+## 7. Gastos y liquidaciones
 
-## Transaction and event boundary
+Expense incluye proveedor, evidencia, fecha, moneda, categoría y Property/Unit. La base de imputación (directa, porcentaje, área, unidad u otra) es una política versionada aprobada; no elegir una sin definición comercial/contractual.
 
-A posting transaction should authorize actor/tenant, validate source and idempotency, lock/version-check affected rows, write journal and lines, update optional projection, append audit and outbox event, then commit. External provider calls must not be held inside long database transactions. Use inbox/outbox deduplication and retry policies for asynchronous delivery.
+Settlement se calcula por Party, período, moneda y versión de política; contiene líneas con referencias a cargos, cobros, gastos, fees y ajustes. Draft recalculable; posted inmutable. Correcciones posteriores generan SettlementAdjustment y asientos vinculados. Pago de liquidación es un desembolso separado y conciliable.
 
-## Edge cases
+## 8. Atomicidad y procesos externos
 
-- Duplicate webhook: return prior result; do not post twice.
-- Partial rent payment: allocate confirmed amount; remainder remains open.
-- USD receipt against UYU charge: reject unless an explicit conversion operation exists.
-- Concurrent payment attempts: prevent over-allocation with transaction control.
-- Mid-month rent amendment: require approved proration rule; block rather than invent it.
-- Month-end due date: apply explicit recurrence policy (last day vs clamp).
-- Posted settlement correction: create linked adjustment, never rewrite snapshot.
-- Partial reversal: cap at unreversed original balance.
+En una transacción de posting: validar principal/tenant y estado; validar idempotency; bloquear o versionar fuentes; insertar asiento y líneas; actualizar proyección opcional; append audit + outbox; commit. No mantener transacciones abiertas durante llamadas al proveedor. Inbox/outbox deduplica eventos; consumidor vuelve a autorizar y valida vigencia de recursos.
 
-## Required tests
+## 9. Casos límite
 
-Unit: decimal precision, rounding, currency mismatch, schedule edge dates, balanced journal, reversal bounds, settlement calculation.
+- Webhook duplicado: devuelve resultado previo, no contabiliza de nuevo.
+- Pago parcial: asigna lo confirmado y deja resto abierto.
+- Anticipo: crédito no aplicado, no ingreso ni asignación automática.
+- USD para cargo UYU: rechazar salvo operación explícita de FX con tasa/fuente/fecha/política.
+- Reembolso parcial: nuevo movimiento de salida con límite acumulado.
+- Reverso parcial: nunca supera monto no revertido.
+- Dos asignaciones concurrentes: una puede fallar/reintentar, sin sobreasignación.
+- Cambio de alquiler a mitad de mes: bloquear hasta política de prorrateo aprobada.
+- Depósito retenido/disputado: no deducir automáticamente ni alterar recibo original.
+- Settlement ya posteado: ajuste nuevo, no recalcular el snapshot publicado.
 
-Integration: transaction rollback, idempotency, duplicate webhook concurrency, over-allocation prevention, tenant isolation, RLS context cleanup, audit atomicity, projection rebuild/reconciliation.
+## 10. Validación contable/legal pendiente
 
-## Decisions requiring accounting/product/legal review
-
-Chart of accounts; deposits/guarantees/prepaid rent; fees/refunds/chargebacks/cash; FX policy and source; due-date/proration rules; expense categories/allocation; settlement period/approval/payout; financial evidence retention.
+Plan de cuentas y reconocimiento; depósito y custodia; garantías personales/reales; anticipos; recargos/intereses; impuestos y comprobantes; FX y tasa de cambio; fees y chargebacks; reembolsos; gastos repercutibles; períodos y aprobación de liquidación; escala y redondeo; retención de evidencia. Todo requiere validación profesional antes de activar operaciones reales.
