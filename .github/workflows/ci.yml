@@ -6,7 +6,7 @@ on:
     branches: [main, chore/bootstrap-architecture]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -21,19 +21,19 @@ jobs:
         with:
           bun-version: 1.4.5
       - run: bun install
+      - name: Commit generated Bun lockfile (bootstrap only)
+        if: github.event_name == 'push' && !hashFiles('bun.lock')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bun.lock
+          git commit -m "build: add Bun lockfile"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
       - run: bun run format:check
       - run: bun run lint
       - run: bun run typecheck
       - run: bun run test
       - run: bun run build
-      - name: Export generated Bun lockfile (temporary bootstrap)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: bun-lock-bootstrap
-          path: bun.lock
-          if-no-files-found: warn
-          retention-days: 1
 
   e2e:
     runs-on: ubuntu-latest
