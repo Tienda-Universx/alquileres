@@ -40,9 +40,7 @@ describe("HTTP health endpoint", () => {
     });
 
     expect(response.status).toBe(204);
-    expect(response.headers.get("access-control-allow-origin")).toBe(
-      "http://localhost:5173",
-    );
+    expect(response.headers.get("access-control-allow-origin")).toBe("http://localhost:5173");
     expect(response.headers.get("access-control-allow-methods")).toContain("GET");
   });
 });
