@@ -5,9 +5,11 @@ Este documento distingue decisiones ya aceptadas de temas que requieren aprobaci
 ## 1. Gobierno del repositorio
 
 - **Pregunta:** ¿hay Rulesets organizacionales que protejan main aunque branch protection API informe false?
-- **Alternativas:** reglasets de organización; branch protection del repositorio; ambos.
+- **Evidencia disponible:** `protected: false`; `protection.enabled: false`; required checks `off` y vacíos; endpoint de rulesets del repositorio con `includes_parents=true` devolvió `[]`.
+- **Limitación:** el endpoint directo de branch protection devolvió HTTP 403 y el conector no permite el endpoint organizacional de rulesets. Se requiere verificación por una persona con permisos administrativos.
+- **Alternativas:** rulesets de organización; branch protection del repositorio; ambos.
 - **Recomendación:** verificar y exigir PR + revisión + Quality/E2E, sin force-push.
-- **Consecuencia:** sin control exigible, CI es informativo y no impide integración insegura.
+- **Consecuencia:** no hay una barrera clásica demostrada; el efecto de reglas organizacionales no se pudo determinar.
 - **Prioridad:** P1.
 
 ## 2. Configuración runtime
