@@ -46,6 +46,7 @@ Este documento distingue decisiones ya aceptadas de temas que requieren aprobaci
 ## 6. Modelo legal y de negocio
 
 Requieren definición por jurisdicción y revisión profesional:
+
 - países iniciales y reglas sobre titularidad, representación y mandato;
 - copropiedad, derechos, evidencia y porcentajes;
 - firma, notificaciones, depósitos, garantías, renovación, terminación y cesión;
