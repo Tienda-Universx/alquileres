@@ -75,21 +75,22 @@ The current client has no tested timeout, cancellation, retry, transport-error c
 
 ### 4.1 Committed test files
 
-| Area | File | Assertions/tests in baseline |
-| --- | --- | ---: |
-| API application | `apps/api/src/application/health-check.test.ts` | 1 |
-| Web | `apps/web/src/ui/app.test.tsx` | 1 |
-| API client | `packages/api-client/src/index.test.ts` | 1 |
-| Shared | `packages/shared/src/index.test.ts` | 1 |
-| Validations | `packages/validations/src/index.test.ts` | 2 |
-| Browser E2E | `tests/bootstrap.spec.ts` | 1 |
-| **Total** | **6 test files** | **7 Vitest tests + 1 Playwright test** |
+The six committed test files are:
 
-The web unit test only checks that the API client object exposes `getHealth`; it does not render the React component. The API-client test similarly checks only the presence of the method. The shared-type test checks a successful `Result` shape. The E2E test verifies that the bootstrap heading appears and that the page observes API connectivity.
+- Vitest: `apps/api/src/application/health-check.test.ts` — 1 test.
+- Vitest: `apps/web/src/ui/app.test.tsx` — 1 test.
+- Vitest: `packages/api-client/src/index.test.ts` — 1 test.
+- Vitest: `packages/shared/src/index.test.ts` — 1 test.
+- Vitest: `packages/validations/src/index.test.ts` — 2 tests.
+- Playwright: `tests/bootstrap.spec.ts` — 1 browser test.
 
-There are no committed tests for database, authorization, tenant isolation, IDOR denial, session lifecycle, environment validation, CORS policy, HTTP error mapping, API-client fetch behavior, accessibility workflows, financial arithmetic, ledger invariants, audit records, or migrations. Database and config packages do not currently declare a test script.
+**Verified total:** 5 Vitest workspace projects, 5 Vitest test files, 6 Vitest test cases, and 1 Playwright test file/case (6 files and 7 test cases across both tools).
 
-No coverage configuration or coverage threshold is present in the inspected manifests/configuration.
+The web unit test only checks that the API client object exposes `getHealth`; it does not render the React component. The API-client test similarly checks only the presence of the method. The shared-type test checks a successful `Result` shape. The validation tests cover one accepted and one rejected health status. The Playwright test verifies the bootstrap heading and successful API connectivity from the browser; this exercises the configured local CORS happy path indirectly, but does not test rejection of unapproved origins.
+
+There are no committed tests for database, authorization, tenant isolation, IDOR denial, session lifecycle, environment validation, CORS rejection of unapproved origins, HTTP error mapping, API-client fetch behavior, accessibility workflows, financial arithmetic, ledger invariants, audit records, or migrations. Database and config packages do not currently declare a test script.
+
+No coverage configuration or coverage threshold is present in the inspected repository tree or workspace manifests.
 
 ### 4.2 Verified post-merge CI baseline
 
@@ -99,12 +100,13 @@ GitHub Actions run **#119**, ID `47198003962`, executed on the audited commit `1
 - `bun run format:check`: passed; Biome checked 52 files.
 - `bun run lint`: passed; Biome checked 53 files.
 - `bun run typecheck`: passed for shared, validations, API, API client, and web.
-- `bun run test`: passed; 5 Vitest workspace projects, 6 test files, 7 tests.
+- `bun run test`: passed; 5 Vitest workspace projects, 5 Vitest files, and 6 Vitest test cases. The separate Playwright suite contains 1 test.
 - `bun run build`: passed for web and API.
 - `bunx playwright install --with-deps chromium`: passed.
 - `bun run test:e2e`: passed; 1 browser test.
 
 Links:
+
 - [CI run #119](https://github.com/Tienda-Universx/alquileres/actions/runs/47198003962)
 - [Audited commit](https://github.com/Tienda-Universx/alquileres/commit/10e264b294b79418024f77bc272477d8df2cbb90)
 
@@ -145,24 +147,22 @@ Do not optimize CI by removing checks, skipping tests, weakening assertions, or 
 
 ## 6. Stack conformance snapshot
 
-| Target | Current state |
-| --- | --- |
-| Bun workspaces / TypeScript strict | Implemented |
-| React / Vite | Bootstrap only |
-| Tailwind CSS 4 | Installed and imported |
-| shadcn/ui / Radix UI | Not installed |
-| Zod | Health schema only |
-| Hono | Health route only |
-| PostgreSQL | Not connected |
-| Drizzle ORM | Dependency only; no schema/adapter |
-| Better Auth / RBAC | Not installed |
-| Vitest | 7 tests |
-| Playwright | 1 smoke test |
-| E2E Inc | Not integrated |
-| Cloudflare Workers / R2 | Future targets; not integrated |
-| REST `/api/v1` | Prefix and health route only |
-| OpenAPI | Not present |
-| Expo / React Native | Future; no mobile workspace |
+- Bun workspaces / strict TypeScript: implemented.
+- React / Vite: bootstrap only.
+- Tailwind CSS 4: installed and imported.
+- shadcn/ui / Radix UI: not installed.
+- Zod: health-response schema only; no centralized environment schema.
+- Hono: health route only.
+- PostgreSQL: not connected.
+- Drizzle ORM: dependency only; no schema or adapter.
+- Better Auth / RBAC: not installed.
+- Vitest: 5 workspace projects, 5 files, 6 test cases.
+- Playwright: 1 browser smoke test.
+- E2E Inc: not integrated.
+- Cloudflare Workers / R2: future targets; not integrated.
+- REST `/api/v1`: prefix and health route only.
+- OpenAPI: not present.
+- Expo / React Native: future; no mobile workspace.
 
 ## 7. Recommended sequence
 
