@@ -7,6 +7,7 @@ ADR 0002 está aceptado con estrategia de conexión diferida. El repositorio dec
 ## Evidencia documental externa consultada
 
 Documentación oficial consultada el 2026-12-03:
+
 - Cloudflare recomienda `node-postgres (pg)` para Workers + Hyperdrive por compatibilidad con caching; mínimo documentado: `pg@8.16.3`. [Driver pg](https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-drivers-and-libraries/node-postgres/).
 - Cloudflare también soporta Postgres.js, mínimo `postgres@3.4.5`; advierte no usar `prepare: false` con Hyperdrive transaction pooling porque puede causar queries colgadas/fallos intermitentes. [Postgres.js](https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-drivers-and-libraries/postgres-js/).
 - Drizzle documenta adapters PostgreSQL para node-postgres y postgres.js. [Drizzle PostgreSQL](https://orm.drizzle.team/docs/get-started-postgresql).
@@ -17,12 +18,14 @@ Documentación oficial consultada el 2026-12-03:
 ### Opción A — Drizzle + node-postgres (`pg`) en Bun y Workers/Hyperdrive
 
 **Ventajas**
+
 - Cloudflare lo recomienda para Workers + Hyperdrive y destaca compatibilidad con caching.
 - Drizzle tiene adapter oficial `drizzle-orm/node-postgres`.
 - `pg` es ampliamente utilizado y también puede ejecutarse en Bun mediante compatibilidad Node.
 - Permite mantener un driver y un modelo Drizzle común entre entornos.
 
 **Desventajas/limitaciones**
+
 - Requiere probar compatibilidad real con Bun 1.4.5 y versión de `pg` fijada.
 - Workers requiere compatibilidad Node y binding Hyperdrive.
 - La gestión de clientes debe diferir por runtime: no copiar sin más el pool de un proceso persistente a Workers.
@@ -31,11 +34,13 @@ Documentación oficial consultada el 2026-12-03:
 ### Opción B — Drizzle + Postgres.js
 
 **Ventajas**
+
 - Adapter oficial de Drizzle.
 - Cloudflare documenta soporte de Hyperdrive y Bun puede ejecutar paquetes Node compatibles.
 - Configuración de conexiones acotada por cliente; Cloudflare muestra límites de conexiones por request.
 
 **Desventajas/limitaciones**
+
 - Cloudflare prefiere `pg` para compatibilidad de caching.
 - No usar `prepare: false` con Hyperdrive transaction pooling.
 - Hay que validar prepared statements, transacciones y comportamiento de tipos con los dos runtimes.
@@ -43,11 +48,13 @@ Documentación oficial consultada el 2026-12-03:
 ### Opción C — Drizzle + Bun SQL nativo
 
 **Ventajas**
+
 - Driver nativo de Bun; pool, transacciones, prepared statements, TLS y timeouts están en el runtime.
 - Drizzle mantiene un adapter oficial `drizzle-orm/bun-sql`.
 - Buena opción si API fuera exclusivamente Bun.
 
 **Desventajas/limitaciones**
+
 - No es un driver para Cloudflare Workers; obliga a mantener otro adapter/runtime en producción.
 - Aumenta divergencia de comportamiento y pruebas entre local y producción.
 - No satisface por sí solo el objetivo de portabilidad de ADR 0002.
@@ -80,6 +87,7 @@ RLS no sustituye scope explícito, FKs compuestas ni autorización de aplicació
 ## Migraciones y pruebas
 
 No existe Drizzle Kit ni contrato de migración en manifests. La selección debe definir:
+
 - fuente de schema y convenciones de migración;
 - quién genera y revisa migraciones;
 - ejecución única en pipeline controlado;
