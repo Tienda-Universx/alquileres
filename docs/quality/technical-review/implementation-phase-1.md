@@ -10,14 +10,14 @@
 
 La fase se divide en PRs pequeños. No agrupar configuración, CORS, API client y CI en un único cambio.
 
-| Orden | Entrega | Tipo | Dependencias |
-| --- | --- | --- | --- |
-| 0 | Gobierno de `main` | Configuración GitHub, fuera del código | Decisión del mantenedor y acceso de administración |
-| 1 | Contrato de configuración Zod | PR de código acotado | Defaults y variables aprobados |
-| 2 | CORS por entorno | PR de código acotado | Contrato de configuración y orígenes aprobados |
-| 3 | Errores tipados del API client | PR de código acotado | Contrato de error aprobado; puede desarrollarse en paralelo después del baseline |
-| 4 | Diagnóstico CI/E2E | PR de workflow separado | Nombres de checks estables y política de artifacts |
-| 5 | Verificación de integración | CI y revisión | PRs anteriores aprobados |
+| Orden | Entrega                         | Tipo                                    | Dependencias                                                                           |
+| ----- | ------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------- |
+| 0     | Gobierno de `main`               | Configuración GitHub, fuera del código | Decisión del mantenedor y acceso de administración                                     |
+| 1     | Contrato de configuración Zod   | PR de código acotado                    | Defaults y variables aprobados                                                         |
+| 2     | CORS por entorno                | PR de código acotado                    | Contrato de configuración y orígenes aprobados                                         |
+| 3     | Errores tipados del API client  | PR de código acotado                    | Contrato de error aprobado; puede desarrollarse en paralelo después del baseline      |
+| 4     | Diagnóstico CI/E2E              | PR de workflow separado                 | Nombres de checks estables y política de artifacts                                    |
+| 5     | Verificación de integración     | CI y revisión                            | PRs anteriores aprobados                                                              |
 
 El orden 0 es una decisión de gobierno y debe preceder a la integración de nuevas funcionalidades. Los PRs 1–4 son independientes entre sí salvo las dependencias indicadas. Cada uno debe tener su propia revisión, CI y aceptación.
 
