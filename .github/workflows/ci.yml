@@ -21,6 +21,12 @@ jobs:
         with:
           bun-version: 1.4.5
       - run: bun install
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bun-lock-bun-1.4.5
+          path: bun.lock
+          if-no-files-found: error
+          retention-days: 1
       - run: bun run format:check
       - run: bun run lint
       - run: bun run typecheck
