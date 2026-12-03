@@ -18,7 +18,7 @@ La ejecución local no fue posible: el entorno de trabajo no tiene un checkout d
 - **Run #134, SHA `c13cf48d12c6339f7dd8fc4d79efda04c08d21b5` (ID `47220196306`): verificación final de ese SHA, Quality y E2E success.** No debe confundirse con la validación de los cambios de seguimiento.
 - Runs #135 (SHA `eac38d62d7592fe9eab3ac2225336c42b1fd0eb3`), #136 (SHA `87403e1eef58450d9e79de0fb1e648901d3858f5`) y #138 (SHA `b2c7d3f701272a4bb94ff726737ef2bd39378048`): fallaron únicamente en `format:check` por formato/alineación de tablas Markdown; los pasos posteriores fueron omitidos.
 - **Run #139, SHA `86b6844c6b42730440df49ecf9dc8353088abd1f` (ID `47225201674`): Quality y E2E success**, incluida la nueva prueba de desmontaje.
-- **Run #143, SHA `a8e182b63f8338ee24d868535f9bd813c69d0` (ID `47225835966`): Quality y E2E success** sobre el SHA final previo.
+- **Run #143, SHA `a8e182b63f8338ee24d868535733f9bd813c69d0` (ID `47225835966`): Quality y E2E success** sobre el SHA final previo.
 - **Run #148, SHA `9b1f70ce8f5c2d584249724e8a7f543927408663` (ID `47228380644`): Quality y E2E success** sobre el SHA actual.
 
 Los fallos #125, #127, #135, #136 y #138 se clasifican como formato de tests/documentación, no como defectos funcionales de producción ni como fallos de aserciones. Las correcciones quedaron validadas en #131, #134, #139 y #143.
@@ -75,6 +75,6 @@ Run #148: [GitHub Actions](https://github.com/Tienda-Universx/alquileres/actions
 - Vitest: 5 proyectos, 8 archivos, 19 tests passed.
 - E2E job: `144679938441` — success. Playwright: 4 tests passed en 3 archivos.
 
-Run #134 y #139 son verificaciones de SHAs anteriores. **Run #143 es la verificación final del SHA previo `a8e1824...`**, con Quality y E2E aprobados. La actualización documental que se está realizando ahora debe validarse nuevamente en su SHA resultante.
+Run #134 y #139 son verificaciones de SHAs anteriores. Run #143 verificó `a8e182b63f8338ee24d868535733f9bd813c69d0`; **run #148 es la verificación final previa de `9b1f70ce8f5c2d584249724e8a7f543927408663`**, con Quality y E2E aprobados. Esta actualización documental requiere una nueva ejecución sobre su SHA resultante.
 
 Advertencia no bloqueante del runner observada previamente: `actions/checkout@v4` emite aviso de deprecación de Node.js 20; no se modificó CI por quedar fuera del alcance de esta caracterización.
