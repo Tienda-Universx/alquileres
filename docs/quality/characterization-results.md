@@ -6,7 +6,7 @@
 
 ## Estado de ejecución
 
-La ejecución #134 fue la verificación final del SHA previo `c13cf48d12c6339f7dd8fc4d79efda04c08d21b5`. Tanto Quality como E2E finalizaron correctamente. Este SHA todavía no incluía la prueba de desmontaje incorporada en el seguimiento actual; los cambios nuevos deben verificarse mediante los checks del PR sobre el SHA que los contiene.
+La ejecución #134 fue la verificación final del SHA previo `c13cf48d12c6339f7dd8fc4d79efda04c08d21b5`. Tanto Quality como E2E finalizaron correctamente. La ejecución #139 verificó la prueba de desmontaje y el inventario actualizado sobre el SHA `86b6844c6b42730440df49ecf9dc8353088abd1f`, también con Quality y E2E success. El SHA de esta actualización documental debe validarse con sus propios checks del PR.
 
 La ejecución local no fue posible: el entorno de trabajo no tiene un checkout del repositorio y el intento previo de clonación falló por resolución DNS de `github.com`. No se afirma que Vitest, Playwright, format, lint, typecheck o build se hayan ejecutado localmente. La validación de los cambios de este seguimiento debe realizarse mediante GitHub Actions.
 
@@ -15,9 +15,11 @@ La ejecución local no fue posible: el entorno de trabajo no tiene un checkout d
 - Run #125, SHA `c616880f6dedb2ea3694320baff78189ee43f10f`: falló en `format:check`. Biome señaló tres archivos (test HTTP, test API client e inventario Markdown); lint, typecheck, Vitest y build quedaron omitidos por el orden secuencial del job.
 - Run #127, SHA `210e744eca7584607799e0b8bbd764a785779fb7`: volvió a fallar en `format:check`. Persistían desalineaciones en las tablas del inventario y saltos de línea en aserciones del cliente API; los pasos posteriores volvieron a quedar omitidos.
 - Run #131, SHA `8e73d5b799dfe9244df8d7fd70a97280ed6e67d1` (ID `47219764697`): verificación anterior completa, Quality y E2E success.
-- **Run #134, SHA `c13cf48d12c6339f7dd8fc4d79efda04c08d21b5` (ID `47220196306`): verificación final de ese SHA, Quality y E2E success.** No debe confundirse con la validación de los cambios de seguimiento actuales.
+- **Run #134, SHA `c13cf48d12c6339f7dd8fc4d79efda04c08d21b5` (ID `47220196306`): verificación final de ese SHA, Quality y E2E success.** No debe confundirse con la validación de los cambios de seguimiento.
+- Runs #135 (SHA `eac38d62d7592fe9eab3ac2225336c42b1fd0eb3`), #136 (SHA `87403e1eef58450d9e79de0fb1e648901d3858f5`) y #138 (SHA `b2c7d3f701272a4bb94ff726737ef2bd39378048`): fallaron únicamente en `format:check` por formato/alineación de tablas Markdown; los pasos posteriores fueron omitidos.
+- **Run #139, SHA `86b6844c6b42730440df49ecf9dc8353088abd1f` (ID `47225201674`): Quality y E2E success**, incluida la nueva prueba de desmontaje.
 
-Los fallos #125 y #127 se clasifican como formato de tests/documentación, no como defectos funcionales de producción ni como fallos de aserciones. Las correcciones se validaron en #131 y nuevamente en #134.
+Los fallos #125, #127, #135, #136 y #138 se clasifican como formato de tests/documentación, no como defectos funcionales de producción ni como fallos de aserciones. Las correcciones quedaron validadas en #131, #134 y #139.
 
 ## Clasificación de fallos
 
@@ -39,7 +41,7 @@ No se cambiará una aserción únicamente para hacer pasar CI sin investigar la 
 - El paquete config exporta un preset TypeScript que los proyectos no consumen.
 - El paquete database no contiene código de persistencia.
 
-## Ejecución remota anterior y verificación final del SHA previo
+## Verificaciones remotas
 
 - Run #131: [GitHub Actions](https://github.com/Tienda-Universx/alquileres/actions/runs/47219764697), SHA `8e73d5b799dfe9244df8d7fd70a97280ed6e67d1`.
 - **Run #134: [GitHub Actions](https://github.com/Tienda-Universx/alquileres/actions/runs/47220196306), SHA `c13cf48d12c6339f7dd8fc4d79efda04c08d21b5`.**
@@ -53,6 +55,11 @@ No se cambiará una aserción únicamente para hacer pasar CI sin investigar la 
 - Playwright: 3 tests passed en 2 archivos.
 - Instalación: `bun install --frozen-lockfile` y Chromium passed.
 
-Los resultados anteriores describen exactamente el SHA #134. La ejecución #134 no cubre la prueba de desmontaje añadida después. Su validación corresponde a los checks del PR sobre el SHA de seguimiento; consultar allí el estado y la conclusión vigentes.
+Run #139: [GitHub Actions](https://github.com/Tienda-Universx/alquileres/actions/runs/47225201674), SHA `86b6844c6b42730440df49ecf9dc8353088abd1f`.
+- Quality job: `144677562905` — success. Format check (62 archivos), lint (64 archivos), typecheck, Vitest y build passed.
+- Vitest: 5 proyectos, 8 archivos, 19 tests passed.
+- E2E job: `144677786819` — success. Playwright: 4 tests passed en 3 archivos.
+
+Run #134 documenta la verificación del SHA anterior; run #139 verifica la incorporación de la prueba de desmontaje. El SHA de la actualización documental actual requiere sus propios checks de CI.
 
 Advertencia no bloqueante del runner observada previamente: `actions/checkout@v4` emite aviso de deprecación de Node.js 20; no se modificó CI por quedar fuera del alcance de esta caracterización.
