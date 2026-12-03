@@ -145,24 +145,24 @@ Do not optimize CI by removing checks, skipping tests, weakening assertions, or 
 
 ## 6. Stack conformance snapshot
 
-| Target technology/capability | Repository state |
+| Target | Current state |
 | --- | --- |
 | Bun workspaces / TypeScript strict | Implemented |
-| React / Vite | Implemented as bootstrap |
+| React / Vite | Bootstrap only |
 | Tailwind CSS 4 | Installed and imported |
-| shadcn/ui / Radix UI | Not installed or implemented |
-| Zod | Installed; health schema only |
-| Hono | Implemented; health route only |
+| shadcn/ui / Radix UI | Not installed |
+| Zod | Health schema only |
+| Hono | Health route only |
 | PostgreSQL | Not connected |
 | Drizzle ORM | Dependency only; no schema/adapter |
-| Better Auth / RBAC | Not installed or implemented |
-| Vitest | Implemented; 7 tests |
-| Playwright | Implemented; 1 smoke test |
+| Better Auth / RBAC | Not installed |
+| Vitest | 7 tests |
+| Playwright | 1 smoke test |
 | E2E Inc | Not integrated |
-| Cloudflare Workers / R2 | Documented future targets; not provisioned/integrated |
-| REST `/api/v1` | Prefix exists; health route only |
+| Cloudflare Workers / R2 | Future targets; not integrated |
+| REST `/api/v1` | Prefix and health route only |
 | OpenAPI | Not present |
-| Expo / React Native | Intentionally future; no mobile workspace |
+| Expo / React Native | Future; no mobile workspace |
 
 ## 7. Recommended sequence
 
