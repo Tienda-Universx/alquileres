@@ -123,7 +123,7 @@ Severity describes engineering priority for the current roadmap, not a claim tha
 3. **No authentication or authorization implementation.** Better Auth and RBAC are absent from dependencies and code. No session, organization membership, Party access, or backend policy exists.
 4. **No tenant-isolation enforcement or tests.** There is no tenant-owned persistence yet, so cross-tenant security cannot be verified. When introduced, tenant scope must be enforced in application use cases and database constraints/RLS, with negative integration tests.
 5. **No financial implementation or tests.** The immutable double-entry ledger is documented as a proposal, not code. Decimal precision, per-currency balancing, idempotency, reversals, concurrency, and rollback have no executable protection yet.
-6. **No environment schema validation.** `.env.example` exists and documents the small current set of variables, but startup reads process values directly and only validates the API port. There is no centralized Zod environment contract.
+6. **No centralized environment schema validation.** `.env.example` is present and contains `NODE_ENV`, `API_HOST`, `API_PORT`, `WEB_PORT`, and `VITE_API_BASE_URL`. It explicitly omits `DATABASE_URL` until the PostgreSQL connectivity spike. The API startup reads `API_HOST` and `API_PORT` directly from `process.env` and validates only the numeric TCP port range; there is no centralized Zod environment contract.
 
 ### Medium priority
 
