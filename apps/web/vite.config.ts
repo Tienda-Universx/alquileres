@@ -1,6 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { loadEnv, type ConfigEnv, type UserConfig } from "vite";
+import { loadEnv, type ConfigEnv } from "vite";
 import { defineConfig } from "vitest/config";
 import { parsePublicEnvironment } from "./src/config/public-env.ts";
 import { parseViteEnvironment } from "./src/config/vite-env.ts";
@@ -15,7 +15,7 @@ interface ViteConfigOptions {
 export function createViteConfig(
   { command, mode }: ViteConfigEnvironment,
   options: ViteConfigOptions = {},
-): UserConfig {
+) {
   const processEnvironment = options.processEnvironment ?? process.env;
   const loadedEnvironment = loadEnv(mode, options.envDir ?? process.cwd(), "");
   const publicApiBaseUrl =
