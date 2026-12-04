@@ -6,29 +6,31 @@ const portSchema = z
   .transform(Number)
   .pipe(z.number().int().min(1, "must be between 1 and 65535").max(65_535));
 
-const apiEnvironmentSchema = z.object({
-  NODE_ENV: z.enum(["development", "test", "production"]),
-  API_HOST: z.string().trim().min(1, "must not be empty").optional(),
-  API_PORT: portSchema.optional(),
-}).superRefine((environment, context) => {
-  if (environment.NODE_ENV !== "production") return;
+const apiEnvironmentSchema = z
+  .object({
+    NODE_ENV: z.enum(["development", "test", "production"]),
+    API_HOST: z.string().trim().min(1, "must not be empty").optional(),
+    API_PORT: portSchema.optional(),
+  })
+  .superRefine((environment, context) => {
+    if (environment.NODE_ENV !== "production") return;
 
-  if (environment.API_HOST === undefined) {
-    context.addIssue({
-      code: "custom",
-      path: ["API_HOST"],
-      message: "is required when NODE_ENV is production",
-    });
-  }
+    if (environment.API_HOST === undefined) {
+      context.addIssue({
+        code: "custom",
+        path: ["API_HOST"],
+        message: "is required when NODE_ENV is production",
+      });
+    }
 
-  if (environment.API_PORT === undefined) {
-    context.addIssue({
-      code: "custom",
-      path: ["API_PORT"],
-      message: "is required when NODE_ENV is production",
-    });
-  }
-});
+    if (environment.API_PORT === undefined) {
+      context.addIssue({
+        code: "custom",
+        path: ["API_PORT"],
+        message: "is required when NODE_ENV is production",
+      });
+    }
+  });
 
 export interface ApiEnvironment {
   readonly nodeEnv: "development" | "test" | "production";
