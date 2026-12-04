@@ -74,17 +74,14 @@ describe("Vite configuration integration", () => {
   });
 
   it("uses test-mode configuration without requiring a production API URL", async () => {
-    await withEnvironmentFiles(
-      { ".env.test": "WEB_PORT=5180" },
-      async (envDir) => {
-        const config = createViteConfig(
-          { command: "serve", mode: "test" },
-          { envDir, processEnvironment: {} },
-        );
+    await withEnvironmentFiles({ ".env.test": "WEB_PORT=5180" }, async (envDir) => {
+      const config = createViteConfig(
+        { command: "serve", mode: "test" },
+        { envDir, processEnvironment: {} },
+      );
 
-        expect(config.server?.port).toBe(5180);
-      },
-    );
+      expect(config.server?.port).toBe(5180);
+    });
   });
 
   it("requires a public API URL for a non-CI production build", async () => {
