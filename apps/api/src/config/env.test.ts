@@ -2,12 +2,16 @@ import { describe, expect, it } from "vitest";
 import { parseApiEnvironment } from "./env";
 
 describe("parseApiEnvironment", () => {
-  it("preserves the local defaults", () => {
-    expect(parseApiEnvironment({})).toEqual({
+  it("preserves local host and port defaults when development is explicit", () => {
+    expect(parseApiEnvironment({ NODE_ENV: "development" })).toEqual({
       nodeEnv: "development",
       host: "127.0.0.1",
       port: 3001,
     });
+  });
+
+  it("requires NODE_ENV instead of silently defaulting to development", () => {
+    expect(() => parseApiEnvironment({})).toThrow(/NODE_ENV/);
   });
 
   it("accepts explicit API settings", () => {
@@ -32,11 +36,15 @@ describe("parseApiEnvironment", () => {
   });
 
   it.each(["", "abc", "1.5", "0", "65536"])("rejects invalid API_PORT %s", (port) => {
-    expect(() => parseApiEnvironment({ API_PORT: port })).toThrow(/API_PORT/);
+    expect(() => parseApiEnvironment({ NODE_ENV: "development", API_PORT: port })).toThrow(
+      /API_PORT/,
+    );
   });
 
   it("rejects an empty API_HOST", () => {
-    expect(() => parseApiEnvironment({ API_HOST: "   " })).toThrow(/API_HOST/);
+    expect(() => parseApiEnvironment({ NODE_ENV: "development", API_HOST: "   " })).toThrow(
+      /API_HOST/,
+    );
   });
 
   it("rejects unsupported NODE_ENV values", () => {
@@ -45,6 +53,7 @@ describe("parseApiEnvironment", () => {
 
   it("does not copy unrelated server variables into the parsed configuration", () => {
     const configuration = parseApiEnvironment({
+      NODE_ENV: "development",
       PRIVATE_API_TOKEN: "must-not-escape",
       INTERNAL_SETTING: "private",
     });
@@ -61,7 +70,10 @@ describe("parseApiEnvironment", () => {
     let message = "";
 
     try {
-      parseApiEnvironment({ API_PORT: "sensitive-invalid-value" });
+      parseApiEnvironment({
+        NODE_ENV: "development",
+        API_PORT: "sensitive-invalid-value",
+      });
     } catch (error) {
       if (error instanceof Error) message = error.message;
     }
