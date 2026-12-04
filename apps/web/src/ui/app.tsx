@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { createApiClient } from "@alquileres/api-client";
+import { publicEnvironment } from "../config/public-config";
 
-const api = createApiClient(import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:3001/api/v1");
+const api = createApiClient(publicEnvironment.apiBaseUrl);
 
 export function App() {
   const [apiStatus, setApiStatus] = useState<"checking" | "online" | "offline">("checking");

@@ -32,6 +32,15 @@ bun run dev
 
 In a second terminal run `bun run dev:api`.
 
+### Environment variables
+
+- `NODE_ENV`: API runtime mode; supported values are `development`, `test`, and `production`. It defaults to `development`.
+- `API_HOST` and `API_PORT`: server-only API bind settings. Local defaults are `127.0.0.1` and `3001`; both must be explicit in production.
+- `WEB_PORT`: Vite development server port; defaults to `5173`.
+- `VITE_API_BASE_URL`: public browser configuration embedded in the web build. It defaults to `http://127.0.0.1:3001/api/v1` outside production and must be set explicitly for production builds. Never put secrets in `VITE_` variables.
+
+The API validates its environment before starting. Vite validates its development-server and public build configuration before serving or building. Invalid values stop startup/build with variable-specific errors that do not print the supplied values.
+
 ### Scripts
 
 - `dev` / `dev:api`: Start web / API.
