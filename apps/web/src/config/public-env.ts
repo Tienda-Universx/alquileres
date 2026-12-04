@@ -6,7 +6,7 @@ const localApiBaseUrl = "http://127.0.0.1:3001/api/v1";
 
 const publicEnvironmentSchema = z
   .object({
-    VITE_API_BASE_URL: z.url({ protocol: /^https?$/ }).optional(),
+    VITE_API_BASE_URL: z.url().optional(),
   })
   .strict();
 
@@ -41,6 +41,12 @@ export function parsePublicEnvironment(
   }
 
   const parsedUrl = new URL(apiBaseUrl);
+
+  if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+    throw new Error(
+      "Invalid public environment configuration:\\n- VITE_API_BASE_URL: must use HTTP or HTTPS",
+    );
+  }
 
   if (parsedUrl.username !== "" || parsedUrl.password !== "") {
     throw new Error(

@@ -7,10 +7,8 @@ import { parseViteEnvironment } from "./src/config/vite-env";
 
 export default defineConfig(({ command, mode }) => {
   const loadedEnvironment = loadEnv(mode, process.cwd(), "");
-  const isCompileOnlyCiBuild = command === "build" && process.env.CI === "true";
-  const environmentMode = isCompileOnlyCiBuild
-    ? "test"
-    : command === "build" || mode === "production"
+  const environmentMode =
+    command === "build" || mode === "production"
       ? "production"
       : mode === "test"
         ? "test"
@@ -20,7 +18,6 @@ export default defineConfig(({ command, mode }) => {
     WEB_PORT: process.env.WEB_PORT ?? loadedEnvironment.WEB_PORT,
   });
 
-  // CI builds are compile-only; production browser startup still requires the public API URL.
   parsePublicEnvironment(
     {
       VITE_API_BASE_URL:

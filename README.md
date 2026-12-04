@@ -39,7 +39,7 @@ In a second terminal run `bun run dev:api`.
 - `WEB_PORT`: Vite development server port; defaults to `5173`.
 - `VITE_API_BASE_URL`: public browser configuration embedded in the web build. It defaults to `http://127.0.0.1:3001/api/v1` outside production and must be set explicitly for production builds. Never put secrets in `VITE_` variables.
 
-The API validates its environment before starting. Vite validates its development-server and public build configuration before serving or building. Invalid values stop startup/build with variable-specific errors that do not print the supplied values. CI builds are compile-only and may use the local fallback; they are not deployable artifacts. A production browser runtime fails fast if `VITE_API_BASE_URL` is missing.
+The API validates its environment before starting. Vite validates its development-server and public build configuration before serving or building. Invalid values stop startup/build with variable-specific errors that do not print the supplied values.
 
 ### Scripts
 
