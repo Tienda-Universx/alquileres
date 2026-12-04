@@ -8,7 +8,8 @@ import { parseViteEnv } from "./src/config/vite-env";
 export default defineConfig(({ command, mode }) => {
   const loadedEnv = loadEnv(mode, process.cwd(), "");
   const environment = parseViteEnv({
-    NODE_ENV: process.env.NODE_ENV ?? (command === "build" ? "production" : (loadedEnv.NODE_ENV ?? mode)),
+    NODE_ENV:
+      process.env.NODE_ENV ?? (command === "build" ? "production" : (loadedEnv.NODE_ENV ?? mode)),
     WEB_PORT: process.env.WEB_PORT ?? loadedEnv.WEB_PORT,
   });
 
