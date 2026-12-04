@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>React unmount characterization fixture</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      import React from "react";
+      import { createRoot } from "react-dom/client";
+      import { App } from "../src/ui/app";
+
+      const container = document.getElementById("root");
+      if (!container) throw new Error("Root element was not found");
+
+      let commitCount = 0;
+      const root = createRoot(container);
+
+      root.render(
+        React.createElement(
+          React.StrictMode,
+          null,
+          React.createElement(
+            React.Profiler,
+            {
+              id: "app",
+              onRender: () => {
+                commitCount += 1;
+              },
+            },
+            React.createElement(App),
+          ),
+        ),
+      );
+
+      window.__appTest = {
+        unmount: () => root.unmount(),
+        getCommitCount: () => commitCount,
+      };
+    </script>
+  </body>
+</html>
