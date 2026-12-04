@@ -8,9 +8,7 @@ import { parseViteEnv } from "./src/config/vite-env";
 export default defineConfig(({ command, mode }) => {
   const loadedEnv = loadEnv(mode, process.cwd(), "");
   const environment = parseViteEnv({
-    NODE_ENV:
-      process.env.NODE_ENV ??
-      (command === "build" ? "production" : (loadedEnv.NODE_ENV ?? mode)),
+    NODE_ENV: process.env.NODE_ENV ?? (command === "build" ? "production" : (loadedEnv.NODE_ENV ?? mode)),
     WEB_PORT: process.env.WEB_PORT ?? loadedEnv.WEB_PORT,
   });
 
@@ -18,10 +16,7 @@ export default defineConfig(({ command, mode }) => {
   const apiBaseUrl =
     loadedEnv.VITE_API_BASE_URL ??
     (command === "build" && process.env.CI === "true" ? DEFAULT_API_BASE_URL : undefined);
-  const publicEnvironment = parsePublicEnv(
-    { VITE_API_BASE_URL: apiBaseUrl },
-    environment.nodeEnv,
-  );
+  const publicEnvironment = parsePublicEnv({ VITE_API_BASE_URL: apiBaseUrl }, environment.nodeEnv);
 
   return {
     plugins: [react(), tailwindcss()],

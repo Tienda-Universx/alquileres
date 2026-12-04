@@ -60,9 +60,7 @@ export function parsePublicEnv(input: unknown, mode: string) {
   }
 
   const configuredBaseUrl = result.data.VITE_API_BASE_URL;
-  const apiBaseUrl =
-    configuredBaseUrl ??
-    (parsedMode.data === "production" ? undefined : DEFAULT_API_BASE_URL);
+  const apiBaseUrl = configuredBaseUrl ?? (parsedMode.data === "production" ? undefined : DEFAULT_API_BASE_URL);
 
   if (!apiBaseUrl) {
     throw new Error(

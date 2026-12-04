@@ -32,7 +32,9 @@ export function parseViteEnv(input: unknown): ViteEnvironment {
   const result = viteEnvironmentSchema.safeParse(input);
 
   if (!result.success) {
-    throw new Error(`Invalid Vite environment configuration:\n${formatIssues(result.error.issues)}`);
+    throw new Error(
+      `Invalid Vite environment configuration:\n${formatIssues(result.error.issues)}`,
+    );
   }
 
   return result.data;

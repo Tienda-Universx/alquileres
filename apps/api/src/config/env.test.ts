@@ -28,9 +28,9 @@ describe("parseApiEnv", () => {
     expect(() => parseApiEnv({ NODE_ENV: "production" })).toThrow(
       /API_HOST: is required outside development/,
     );
-    expect(() =>
-      parseApiEnv({ NODE_ENV: "production", API_HOST: "api.example.test" }),
-    ).toThrow(/API_PORT: is required outside development/);
+    expect(() => parseApiEnv({ NODE_ENV: "production", API_HOST: "api.example.test" })).toThrow(
+      /API_PORT: is required outside development/,
+    );
   });
 
   it("rejects unsupported NODE_ENV values", () => {
