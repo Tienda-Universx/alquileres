@@ -23,8 +23,7 @@ export default defineConfig(({ command, mode }) => {
   // CI builds are compile-only; production browser startup still requires the public API URL.
   parsePublicEnvironment(
     {
-      VITE_API_BASE_URL:
-        process.env.VITE_API_BASE_URL ?? loadedEnvironment.VITE_API_BASE_URL,
+      VITE_API_BASE_URL: process.env.VITE_API_BASE_URL ?? loadedEnvironment.VITE_API_BASE_URL,
     },
     environmentMode,
   );

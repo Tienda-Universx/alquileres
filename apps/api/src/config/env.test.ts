@@ -26,9 +26,9 @@ describe("parseApiEnvironment", () => {
 
   it("requires explicit host and port in production", () => {
     expect(() => parseApiEnvironment({ NODE_ENV: "production" })).toThrow(/API_HOST/);
-    expect(() =>
-      parseApiEnvironment({ NODE_ENV: "production", API_HOST: "0.0.0.0" }),
-    ).toThrow(/API_PORT/);
+    expect(() => parseApiEnvironment({ NODE_ENV: "production", API_HOST: "0.0.0.0" })).toThrow(
+      /API_PORT/,
+    );
   });
 
   it.each(["", "abc", "1.5", "0", "65536"])("rejects invalid API_PORT %s", (port) => {

@@ -28,9 +28,9 @@ describe("parsePublicEnvironment", () => {
   });
 
   it("rejects malformed URLs and non-HTTP protocols", () => {
-    expect(() =>
-      parsePublicEnvironment({ VITE_API_BASE_URL: "not-a-url" }, "development"),
-    ).toThrow(/VITE_API_BASE_URL/);
+    expect(() => parsePublicEnvironment({ VITE_API_BASE_URL: "not-a-url" }, "development")).toThrow(
+      /VITE_API_BASE_URL/,
+    );
     expect(() =>
       parsePublicEnvironment({ VITE_API_BASE_URL: "ftp://api.example.test" }, "development"),
     ).toThrow(/VITE_API_BASE_URL/);
