@@ -44,7 +44,7 @@ export function parsePublicEnvironment(
 
   if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
     throw new Error(
-      "Invalid public environment configuration:\\n- VITE_API_BASE_URL: must use HTTP or HTTPS",
+      "Invalid public environment configuration:\n- VITE_API_BASE_URL: must use HTTP or HTTPS",
     );
   }
 
