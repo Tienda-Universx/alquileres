@@ -69,7 +69,7 @@ Metadata tenant-scoped, versiones inmutables, object keys opacos. Autorizar sobr
 
 ## Auditoría del scaffold: correcciones futuras, no incluidas
 
-1. **.env.example ausente:** README instruye copiarlo. Crear plantilla segura y documentar variables solo cuando se defina configuración real; no incluir secretos.
+1. **.env.example y validación runtime:** la plantilla `.env.example` ya existe y enumera `NODE_ENV`, `API_HOST`, `API_PORT`, `WEB_PORT` y `VITE_API_BASE_URL`. Mantenerla sincronizada con el contrato de configuración cuando se implemente; la ausencia real es la validación runtime centralizada con Zod, no la plantilla. No incluir secretos.
 2. **TypeScript config duplicada:** comparar opciones efectivas y elegir una única fuente de verdad o presets por paquete; migrar sin alterar strictness.
 3. **packages/config sin uso:** decidir si es dueño de presets compartidos y consumirlo realmente, o retirarlo en un PR separado si no aporta valor. No mantener abstracción muerta.
 4. **CORS localhost:** mover allowlist por entorno a configuración validada; producción debe declarar orígenes exactos, métodos/headers mínimos y credentials coherentes. No usar wildcard con cookies.
