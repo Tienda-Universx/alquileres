@@ -2,8 +2,8 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { loadEnv } from "vite";
 import { defineConfig } from "vitest/config";
-import { parsePublicEnvironment } from "./src/config/public-env";
-import { parseViteEnvironment } from "./src/config/vite-env";
+import { parsePublicEnvironment } from "./src/config/public-env.ts";
+import { parseViteEnvironment } from "./src/config/vite-env.ts";
 
 export default defineConfig(({ command, mode }) => {
   const loadedEnvironment = loadEnv(mode, process.cwd(), "");
