@@ -6,13 +6,16 @@ variable name and the violated rule; configuration values are not included in va
 
 ## Variables
 
-| Variable             | Runtime / visibility       | Development behavior                        | Production behavior                                                                 |
-| -------------------- | -------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `NODE_ENV`           | API and Vite configuration | Defaults to `development`                    | Must be `development`, `test`, or `production`; set explicitly by the deployment |
-| `API_HOST`           | API server only            | Defaults to `127.0.0.1`                      | Required                                                                            |
-| `API_PORT`           | API server only            | Defaults to `3001`                           | Required; integer from 1 to 65535                                                    |
-| `WEB_PORT`           | Vite configuration only    | Defaults to `5173`                           | Used only by the Vite development server; production hosting does not use this port |
-| `VITE_API_BASE_URL`  | Public browser bundle      | Defaults to `http://127.0.0.1:3001/api/v1`  | Required; absolute HTTP(S) URL without embedded credentials                       |
+- `NODE_ENV` controls the API and Vite runtime mode. It defaults to `development` and accepts
+  `development`, `test`, or `production`.
+- `API_HOST` and `API_PORT` are private API server settings. They default to `127.0.0.1` and
+  `3001` in development; both are required outside development. The port must be an integer from
+  1 to 65535.
+- `WEB_PORT` is consumed only by Vite and defaults to `5173`. It controls the local Vite
+  development server; production hosting does not use this port.
+- `VITE_API_BASE_URL` is public browser configuration. It defaults to
+  `http://127.0.0.1:3001/api/v1` in development and test; production requires an explicit
+  absolute HTTP(S) URL without embedded credentials.
 
 The current local API and web addresses are preserved. The API listens on
 `http://127.0.0.1:3001`; Vite binds to `127.0.0.1:5173`; the browser API base URL remains
