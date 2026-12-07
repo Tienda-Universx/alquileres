@@ -158,6 +158,20 @@ describe("pg + Bun + Drizzle + PostgreSQL", () => {
       );
       expect(visibleA.rows.map((row) => row.label)).toContain("tenant-a-seed");
       expect(visibleA.rows.map((row) => row.label)).not.toContain("tenant-b-seed");
+
+      const crossTenantUpdate = await client.query(
+        "UPDATE tenant_records SET label = $1 WHERE tenant_id = $2 RETURNING label",
+        ["tenant-b-tampered-by-a", tenantB],
+      );
+      expect(crossTenantUpdate.rowCount).toBe(0);
+
+      const ownTenantUpdate = await client.query(
+        "UPDATE tenant_records SET label = $1 WHERE tenant_id = $2 AND label = $3 RETURNING label",
+        ["tenant-a-updated", tenantA, "tenant-a-seed"],
+      );
+      expect(ownTenantUpdate.rowCount).toBe(1);
+      expect(ownTenantUpdate.rows[0]?.label).toBe("tenant-a-updated");
+
       await expect(
         client.query(
           "INSERT INTO tenant_records (tenant_id, label, amount, payload, tags) VALUES ($1, $2, $3, $4::jsonb, $5)",
@@ -166,11 +180,27 @@ describe("pg + Bun + Drizzle + PostgreSQL", () => {
       ).rejects.toMatchObject({ code: "42501" });
       await client.query("ROLLBACK");
 
+      const protectedTenantB = await ownerPool.query(
+        "SELECT label FROM tenant_records WHERE tenant_id = $1",
+        [tenantB],
+      );
+      expect(protectedTenantB.rows.map((row) => row.label)).toEqual(["tenant-b-seed"]);
+
       await client.query("BEGIN");
+      const contextAfterRollback = await client.query(
+        "SELECT current_setting('app.tenant_id', true) AS tenant_id",
+      );
+      expect([null, ""]).toContain(contextAfterRollback.rows[0]?.tenant_id ?? null);
+
       const withoutContext = await client.query(
         "SELECT label FROM tenant_records ORDER BY label",
       );
       expect(withoutContext.rows).toHaveLength(0);
+
+      const updateWithoutContext = await client.query(
+        "UPDATE tenant_records SET label = 'no-context-write' RETURNING label",
+      );
+      expect(updateWithoutContext.rowCount).toBe(0);
       await client.query("COMMIT");
 
       await client.query("BEGIN");
