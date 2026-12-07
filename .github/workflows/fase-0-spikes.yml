@@ -56,9 +56,8 @@ jobs:
             echo "bun_version=$(bun --version)"
             echo "postgres_version=$(psql "$DATABASE_URL" -Atc 'SHOW server_version')"
             echo "runner=ubuntu-24.04"
-            cd spikes/fase-0
             echo "direct_dependencies:"
-            bun pm ls
+            (cd spikes/fase-0 && bun pm ls)
           } | tee spikes/fase-0/evidence/environment.txt
       - name: Generate Drizzle migrations
         working-directory: spikes/fase-0
