@@ -105,11 +105,11 @@ jobs:
         run: bun run test:workers
 
   persist-lockfile:
-    name: Persist isolated Bun lockfile
+    name: Persist isolated Bun lockfile after all validation jobs pass
     needs:
       - postgres
       - workers-vitest
-    if: ${{ always() && needs.workers-vitest.result == 'success' }}
+    if: ${{ always() && needs.postgres.result == 'success' && needs.workers-vitest.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
