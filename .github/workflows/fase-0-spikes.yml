@@ -1,0 +1,105 @@
+name: Fase 0 experimental spikes
+
+on:
+  push:
+    branches:
+      - spike/fase-0-execution-environment
+    paths:
+      - "spikes/fase-0/**"
+      - ".github/workflows/fase-0-spikes.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fase-0-spikes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  postgres:
+    name: Bun + PostgreSQL + Drizzle + Better Auth
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: fase0
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fase0"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/fase0
+    steps:
+      - name: Checkout experimental branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Set up Bun 1.4.5
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Install isolated dependencies
+        working-directory: spikes/fase-0
+        run: bun install
+      - name: Capture environment versions
+        run: |
+          mkdir -p spikes/fase-0/evidence
+          {
+            echo "commit_sha=${GITHUB_SHA}"
+            echo "bun_version=$(bun --version)"
+            echo "postgres_version=$(psql "$DATABASE_URL" -Atc 'SHOW server_version')"
+            echo "runner=ubuntu-24.04"
+            cd spikes/fase-0
+            echo "direct_dependencies:"
+            bun pm ls
+          } | tee spikes/fase-0/evidence/environment.txt
+      - name: Generate Drizzle migrations
+        working-directory: spikes/fase-0
+        run: bun run db:generate 2>&1 | tee evidence/drizzle-generate.log
+      - name: Apply Drizzle migrations
+        working-directory: spikes/fase-0
+        run: bun run db:migrate 2>&1 | tee evidence/drizzle-migrate.log
+      - name: Test pg, Drizzle and PostgreSQL RLS
+        working-directory: spikes/fase-0
+        run: bun run test:postgres 2>&1 | tee evidence/postgres-tests.log
+      - name: Test Better Auth with Drizzle and PostgreSQL
+        working-directory: spikes/fase-0
+        run: bun run test:better-auth 2>&1 | tee evidence/better-auth-tests.log
+      - name: Upload bootstrap lockfile and evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fase-0-postgres-evidence-${{ github.sha }}
+          path: |
+            spikes/fase-0/bun.lock
+            spikes/fase-0/drizzle/
+            spikes/fase-0/evidence/
+          if-no-files-found: warn
+          retention-days: 7
+
+  workers-vitest:
+    name: Local Workers Vitest (workerd)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout experimental branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Set up Bun 1.4.5
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Install isolated dependencies
+        working-directory: spikes/fase-0
+        run: bun install
+      - name: Run local Workers Vitest suite
+        working-directory: spikes/fase-0
+        run: bun run test:workers

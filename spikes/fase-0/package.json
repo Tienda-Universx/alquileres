@@ -1,0 +1,25 @@
+{
+  "name": "@alquileres/fase-0-spikes",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "scripts": {
+    "db:generate": "drizzle-kit generate --config drizzle.config.ts",
+    "db:migrate": "drizzle-kit migrate --config drizzle.config.ts",
+    "test:postgres": "bun test src/postgres.test.ts",
+    "test:better-auth": "bun test src/better-auth.test.ts",
+    "test:workers": "vitest run --config vitest.config.ts"
+  },
+  "dependencies": {
+    "@better-auth/drizzle-adapter": "1.7.30",
+    "better-auth": "1.7.30",
+    "drizzle-orm": "0.45.1",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.3",
+    "drizzle-kit": "0.31.11",
+    "vitest": "4.1.12"
+  }
+}
