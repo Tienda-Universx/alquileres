@@ -27,8 +27,8 @@ export const tenantRecords = pgTable(
       as: "permissive",
       for: "all",
       to: "public",
-      using: sql`${table.tenantId} = current_setting('app.tenant_id', true)::uuid`,
-      withCheck: sql`${table.tenantId} = current_setting('app.tenant_id', true)::uuid`,
+      using: sql`${table.tenantId} = NULLIF(current_setting('app.tenant_id', true), '')::uuid`,
+      withCheck: sql`${table.tenantId} = NULLIF(current_setting('app.tenant_id', true), '')::uuid`,
     }),
   ],
 ).enableRLS();
