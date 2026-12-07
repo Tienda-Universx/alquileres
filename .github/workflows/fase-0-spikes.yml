@@ -103,3 +103,37 @@ jobs:
       - name: Run local Workers Vitest suite
         working-directory: spikes/fase-0
         run: bun run test:workers
+
+  persist-lockfile:
+    name: Persist isolated Bun lockfile
+    needs:
+      - postgres
+      - workers-vitest
+    if: ${{ always() && needs.workers-vitest.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout experimental branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Set up Bun 1.4.5
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Generate and commit isolated lockfile
+        working-directory: spikes/fase-0
+        run: |
+          bun install
+          cd ../..
+          if ! git diff --quiet -- spikes/fase-0/bun.lock; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add spikes/fase-0/bun.lock
+            git commit -m "chore(spikes): pin Fase 0 dependency lockfile"
+            git push origin "HEAD:${GITHUB_REF}"
+          else
+            echo "The experimental lockfile is already up to date."
+          fi
