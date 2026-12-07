@@ -50,6 +50,7 @@ jobs:
         run: bun install
       - name: Capture environment versions
         run: |
+          set -o pipefail
           mkdir -p spikes/fase-0/evidence
           {
             echo "commit_sha=${GITHUB_SHA}"
@@ -61,16 +62,16 @@ jobs:
           } | tee spikes/fase-0/evidence/environment.txt
       - name: Generate Drizzle migrations
         working-directory: spikes/fase-0
-        run: bun run db:generate 2>&1 | tee evidence/drizzle-generate.log
+        run: set -o pipefail; bun run db:generate 2>&1 | tee evidence/drizzle-generate.log
       - name: Apply Drizzle migrations
         working-directory: spikes/fase-0
-        run: bun run db:migrate 2>&1 | tee evidence/drizzle-migrate.log
+        run: set -o pipefail; bun run db:migrate 2>&1 | tee evidence/drizzle-migrate.log
       - name: Test pg, Drizzle and PostgreSQL RLS
         working-directory: spikes/fase-0
-        run: bun run test:postgres 2>&1 | tee evidence/postgres-tests.log
+        run: set -o pipefail; bun run test:postgres 2>&1 | tee evidence/postgres-tests.log
       - name: Test Better Auth with Drizzle and PostgreSQL
         working-directory: spikes/fase-0
-        run: bun run test:better-auth 2>&1 | tee evidence/better-auth-tests.log
+        run: set -o pipefail; bun run test:better-auth 2>&1 | tee evidence/better-auth-tests.log
       - name: Upload bootstrap lockfile and evidence
         if: always()
         uses: actions/upload-artifact@v4
