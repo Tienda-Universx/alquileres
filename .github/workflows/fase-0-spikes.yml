@@ -49,10 +49,17 @@ jobs:
       - name: Install isolated dependencies
         working-directory: spikes/fase-0
         run: |
-          if [ -f bun.lock ]; then bun install --frozen-lockfile; else echo "BOOTSTRAP: no lockfile; generating for first successful validation."; bun install; fi
+          set -euo pipefail
+          mkdir -p evidence
+          if [ -f bun.lock ]; then
+            bun install --frozen-lockfile 2>&1 | tee evidence/install.log
+          else
+            echo "BOOTSTRAP: lockfile absent; generating only for the initial run."
+            bun install 2>&1 | tee evidence/install.log
+          fi
       - name: Capture environment versions
         run: |
-          set -o pipefail
+          set -euo pipefail
           mkdir -p spikes/fase-0/evidence
           {
             echo "commit_sha=${GITHUB_SHA}"
@@ -64,16 +71,16 @@ jobs:
           } | tee spikes/fase-0/evidence/environment.txt
       - name: Generate Drizzle migrations
         working-directory: spikes/fase-0
-        run: set -o pipefail; bun run db:generate 2>&1 | tee evidence/drizzle-generate.log
+        run: set -euo pipefail; bun run db:generate 2>&1 | tee evidence/drizzle-generate.log
       - name: Apply Drizzle migrations
         working-directory: spikes/fase-0
-        run: set -o pipefail; bun run db:migrate 2>&1 | tee evidence/drizzle-migrate.log
+        run: set -euo pipefail; bun run db:migrate 2>&1 | tee evidence/drizzle-migrate.log
       - name: Test pg, Drizzle and PostgreSQL RLS
         working-directory: spikes/fase-0
-        run: set -o pipefail; bun run test:postgres 2>&1 | tee evidence/postgres-tests.log
+        run: set -euo pipefail; bun run test:postgres 2>&1 | tee evidence/postgres-tests.log
       - name: Test Better Auth with Drizzle and PostgreSQL
         working-directory: spikes/fase-0
-        run: set -o pipefail; bun run test:better-auth 2>&1 | tee evidence/better-auth-tests.log
+        run: set -euo pipefail; bun run test:better-auth 2>&1 | tee evidence/better-auth-tests.log
       - name: Upload bootstrap lockfile and evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -81,6 +88,7 @@ jobs:
           name: fase-0-postgres-evidence-${{ github.sha }}
           path: |
             spikes/fase-0/bun.lock
+            spikes/fase-0/evidence/install.log
             spikes/fase-0/drizzle/
             spikes/fase-0/evidence/
           if-no-files-found: warn
@@ -102,10 +110,27 @@ jobs:
       - name: Install isolated dependencies
         working-directory: spikes/fase-0
         run: |
-          if [ -f bun.lock ]; then bun install --frozen-lockfile; else echo "BOOTSTRAP: no lockfile; generating for first successful validation."; bun install; fi
+          set -euo pipefail
+          mkdir -p evidence
+          if [ -f bun.lock ]; then
+            bun install --frozen-lockfile 2>&1 | tee evidence/install.log
+          else
+            echo "BOOTSTRAP: lockfile absent; generating only for the initial run."
+            bun install 2>&1 | tee evidence/install.log
+          fi
       - name: Run local Workers Vitest suite
         working-directory: spikes/fase-0
-        run: bun run test:workers
+        run: |
+          set -euo pipefail
+          bun run test:workers 2>&1 | tee evidence/workers-tests.log
+      - name: Upload Workers evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fase-0-workers-evidence-${{ github.sha }}
+          path: spikes/fase-0/evidence/
+          if-no-files-found: warn
+          retention-days: 7
 
   persist-lockfile:
     name: Persist isolated Bun lockfile after all validation jobs pass
@@ -117,6 +142,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      actions: write
     steps:
       - name: Checkout experimental branch
         uses: actions/checkout@v4
@@ -128,15 +154,35 @@ jobs:
           bun-version: 1.4.5
       - name: Generate and commit isolated lockfile
         working-directory: spikes/fase-0
+        id: lockfile
         run: |
-          if [ -f bun.lock ]; then bun install --frozen-lockfile; else echo "BOOTSTRAP: generating lockfile after validation."; bun install; fi
-          cd ../..
-          if [ -n "$(git status --porcelain -- spikes/fase-0/bun.lock)" ]; then
+          set -euo pipefail
+          if [ -f bun.lock ]; then
+            bun install --frozen-lockfile
+            echo "created=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Generating the lockfile only after both validation jobs passed."
+            bun install
+            bun install --frozen-lockfile
+            cd ../..
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add spikes/fase-0/bun.lock
             git commit -m "chore(spikes): pin Fase 0 dependency lockfile"
             git push origin "HEAD:${GITHUB_REF}"
-          else
-            echo "The experimental lockfile is already up to date."
+            echo "created=true" >> "$GITHUB_OUTPUT"
           fi
+      - name: Dispatch a frozen-lockfile validation run
+        if: steps.lockfile.outputs.created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          payload="$(printf '{"ref":"%s"}' "$GITHUB_REF_NAME")"
+          curl --fail-with-body --silent --show-error \
+            -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/fase-0-spikes.yml/dispatches" \
+            -d "$payload"
